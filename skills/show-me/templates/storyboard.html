@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TITLE: name the change in 2–5 words. -->
+<title>Send from the page</title>
+<style>
+  :root{
+    --paper:#fbfbf9;--ink:#1b1d22;--mute:#656a73;--rule:#d8dad6;--panel:#ffffff;--sunk:#f0f1ee;
+    --new:#1f4e9c;--new-soft:#e6edf9;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --paper:#14161b;--ink:#e8e7e2;--mute:#9b9ea6;--rule:#2d3038;--panel:#1b1e25;--sunk:#22252d;
+    --new:#9db6f0;--new-soft:#1d2a44;
+  }}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main,header{max-width:62rem;margin:0 auto;padding:0 16px}
+  header{padding-top:40px}
+  h1{font-size:28px;line-height:1.15;margin:0 0 10px}
+  .lede{margin:0 0 12px;font-size:17px;line-height:1.45;max-width:44rem}
+  .legend{margin:0;font-size:14px;line-height:1.9;color:var(--mute);max-width:44rem}
+  section.change{padding:24px 0 8px;border-top:1px solid var(--rule);margin-top:24px}
+  section.change>h2{margin:0 0 12px;font-size:19px;line-height:1.3}
+  .tag{display:inline-block;font-size:12px;font-weight:650;line-height:1.6;padding:0 8px;border-radius:99px;white-space:nowrap}
+  .tag.today{background:var(--sunk);color:var(--mute);box-shadow:inset 0 0 0 1px var(--rule)}
+  .tag.new{background:var(--new-soft);color:var(--new)}
+  .row{margin:16px 0 10px}
+  /* One column on a phone, so the story reads top to bottom; a grid on wider screens. */
+  .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));align-items:start;gap:22px 18px}
+  /* Options side by side on most phones, since the difference is the point; stacked below ~360px. */
+  .strip.two{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));max-width:620px;gap:14px}
+  .frame{margin:0;max-width:320px}
+  .frame button{all:unset;display:block;cursor:zoom-in;border-radius:14px}
+  .frame button:focus-visible{outline:2px solid var(--new);outline-offset:2px}
+  .frame img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:14px}
+  .frame figcaption{margin-top:8px;font-size:14px;line-height:1.45}
+  .frame figcaption>b:first-child{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;margin-right:4px;border-radius:99px;background:var(--sunk);font-size:12.5px}
+  .term{border-radius:14px;background:#0f1218;color:#d6dde6;border:1px solid var(--rule);overflow:hidden}
+  .term .tbar{font-size:12px;line-height:1;padding:8px 12px;background:#1b2029;color:#8b95a3}
+  .term pre{margin:0;padding:10px 12px 12px;font:11px/1.45 ui-monospace,"SF Mono",Menlo,monospace;white-space:pre-wrap}
+  .note{margin:10px 0 0;font-size:14.5px;color:var(--mute);max-width:44rem}
+  dialog{padding:0;border:0;background:transparent;max-width:min(96vw,560px);max-height:96vh;overflow:visible}
+  dialog::backdrop{background:rgba(0,0,0,.75)}
+  dialog .big img{display:block;width:100%;height:auto;max-height:88vh;object-fit:contain;border-radius:14px}
+  dialog button{display:block;margin:0 0 8px auto;min-height:44px;padding:0 16px;font:inherit;border:0;border-radius:8px;background:var(--panel);color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Send from the page</h1>
+  <!-- LEDE: one or two sentences. The pictures do the explaining. -->
+  <p class="lede">Answers go to the agent with one tap, and the page shows what happened to them.</p>
+  <p class="legend"><span class="tag today">Today</span> real screenshots. <span class="tag new">With this change</span> the same page, edited to show the change (mockups). Tap a picture to enlarge it.</p>
+</header>
+<main>
+
+  <!-- CHANGE: one per behaviour. The heading is a sentence a reader can check against the pictures. -->
+  <section class="change">
+    <h2>You tap Send instead of copying and pasting.</h2>
+    <div class="row"><span class="tag today">Today</span></div>
+    <div class="strip">
+      <!-- FRAME: a light and a dark capture from scripts/frames.mjs, embedded as data URLs.
+           The caption says what to look at, in one line, after a step number. -->
+      <figure class="frame"><button type="button" aria-label="Enlarge picture"><picture>
+        <source srcset="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='390'%20height='230'%3E%3Crect%20width='390'%20height='230'%20fill='%2322252d'/%3E%3C/svg%3E" media="(prefers-color-scheme: dark)">
+        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='390'%20height='230'%3E%3Crect%20width='390'%20height='230'%20fill='%23f0f1ee'/%3E%3C/svg%3E" alt="The bar with a Copy response button">
+      </picture></button><figcaption><b>1</b> The button says “Copy response”.</figcaption></figure>
+      <!-- TERMINAL FRAME: literal output when a step happens in a terminal, not on a screen. -->
+      <figure class="frame"><div class="term"><div class="tbar">Terminal</div><pre>&gt; # Re: Send from the page
+  1. [2] How many per user?
+     → **500**  ✎ (was: 50)</pre></div><figcaption><b>2</b> You paste it to the agent.</figcaption></figure>
+    </div>
+    <div class="row"><span class="tag new">With this change</span></div>
+    <div class="strip">
+      <figure class="frame"><button type="button" aria-label="Enlarge picture"><picture>
+        <source srcset="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='390'%20height='230'%3E%3Crect%20width='390'%20height='230'%20fill='%2322252d'/%3E%3C/svg%3E" media="(prefers-color-scheme: dark)">
+        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='390'%20height='230'%3E%3Crect%20width='390'%20height='230'%20fill='%23f0f1ee'/%3E%3C/svg%3E" alt="The same bar with a Send button, ringed">
+      </picture></button><figcaption><b>1</b> The button says “Send”.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- OPTIONS: when the reader must choose, show each option as a picture, side by side. -->
+  <section class="change">
+    <h2>What happens to answers you sent earlier?</h2>
+    <div class="strip two">
+      <figure class="frame"><button type="button" aria-label="Enlarge picture"><picture>
+        <source srcset="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='390'%20height='600'%3E%3Crect%20width='390'%20height='600'%20fill='%2322252d'/%3E%3C/svg%3E" media="(prefers-color-scheme: dark)">
+        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='390'%20height='600'%3E%3Crect%20width='390'%20height='600'%20fill='%23f0f1ee'/%3E%3C/svg%3E" alt="The older answers greyed and marked Replaced">
+      </picture></button><figcaption><b>A</b> Newer replaces older.</figcaption></figure>
+      <figure class="frame"><button type="button" aria-label="Enlarge picture"><picture>
+        <source srcset="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='390'%20height='600'%3E%3Crect%20width='390'%20height='600'%20fill='%2322252d'/%3E%3C/svg%3E" media="(prefers-color-scheme: dark)">
+        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='390'%20height='600'%3E%3Crect%20width='390'%20height='600'%20fill='%23f0f1ee'/%3E%3C/svg%3E" alt="Both sets of answers open">
+      </picture></button><figcaption><b>B</b> Every Send stays open.</figcaption></figure>
+    </div>
+    <!-- NOTE: only what no picture can show. Leave it out when the pictures are enough. -->
+    <p class="note">Answers the agent already handled are never touched.</p>
+  </section>
+
+</main>
+<dialog aria-label="Enlarged picture"><button type="button">Close</button><div class="big"></div></dialog>
+<script>
+(function () {
+  // The whole <picture> is copied, so the enlarged frame still follows a light/dark switch.
+  var d = document.querySelector('dialog'), big = d.querySelector('.big');
+  document.querySelectorAll('.frame button').forEach(function (b) {
+    b.addEventListener('click', function () { big.replaceChildren(b.querySelector('picture').cloneNode(true)); d.showModal(); });
+  });
+  d.querySelector('button').addEventListener('click', function () { d.close(); });
+  d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+})();
+</script>
+</body>
+</html>

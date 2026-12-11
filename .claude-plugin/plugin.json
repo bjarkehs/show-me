@@ -1,0 +1,7 @@
+{
+  "name": "show-me",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": { "name": "Bjarke Hesthaven Søndergaard" },
+  "description": "Your agent shows you plans, designs and reports as web pages you can open on any of your devices and comment on."
+}

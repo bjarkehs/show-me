@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SHOW_ME_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+exec bash "$SHOW_ME_ROOT/skills/serve-html-tailnet/scripts/htmlserve.sh" "$@"

@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What changed</title>
+<!--favicon-->
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#14171a;--mut:#5d6b7a;--line:#e3e8ef;--hover:#f3f5f8;--accent:#c2410c;--on:#fff;--bar:#ffffffe6;--tint:#c2410c2e;--hatch:#c2410c33;--fill:#c2410c14}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1418;--fg:#eef2f6;--mut:#9aa8b6;--line:#243039;--hover:#161d23;--accent:#fb923c;--on:#0f1418;--bar:#0f1418e6;--tint:#fb923c3d;--hatch:#fb923c40;--fill:#fb923c1f}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Header: quiet chrome, two rows on a phone, one on a wide screen. The page below carries the marks. */
+#top{position:sticky;top:0;z-index:5;background:var(--bar);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+#top .row{display:flex;align-items:center;gap:8px;padding:0 16px;min-height:48px}
+#top .row+.row{border-top:1px solid var(--line)}
+#page{flex:1 1 auto;min-width:0;max-width:max-content;display:flex;align-items:center;gap:4px;min-height:36px;padding:0 10px 0 4px;border-radius:9px;color:var(--fg);font-weight:600;text-decoration:none}
+#page svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#page span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pair{flex:none;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:transparent;cursor:pointer;font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
+#pair svg{width:12px;height:12px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#spacer{flex:1}
+#dels{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:transparent;cursor:pointer;white-space:nowrap}
+#dels[aria-pressed=true]{background:var(--hover);border-color:var(--accent);color:var(--accent)}
+.step{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;cursor:pointer;color:var(--fg)}
+.step:disabled{color:var(--line);cursor:default}
+.step svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#count{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:5ch}
+#crumb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-size:13.5px}
+#crumb .kind{color:var(--accent);font-weight:650;margin-right:6px}
+#crumb .ctx::before{content:"›";margin:0 5px;color:var(--line)}
+@media (hover:hover){.step:not(:disabled):hover,#dels:hover,#pair:hover,#page:hover{background:var(--hover)}}
+@media (min-width:860px){
+ #top .rows{display:flex;align-items:center;max-width:1280px;margin:0 auto}
+ #top .row{flex:1;min-width:0}
+ #top .row+.row{border-top:0;border-left:1px solid var(--line)}
+}
+
+/* Picking two versions: one list, two columns of radios, like a page history. */
+#pick{width:100%;max-width:none;margin:0;padding:0;border:0;background:transparent;color:inherit}
+#pick::backdrop{background:#0b0f1366}
+#pick .sheet{position:fixed;inset:auto 0 0 0;max-height:min(82vh,720px);display:flex;flex-direction:column;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -8px 40px #0003;padding-bottom:env(safe-area-inset-bottom)}
+#pick header{display:flex;align-items:center;gap:10px;padding:12px 8px 8px 18px;border-bottom:1px solid var(--line)}
+#pick h2{flex:1;margin:0;font-size:16px;font-weight:650}
+.icon{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;color:var(--mut)}
+.icon:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#pick .cols{display:grid;grid-template-columns:44px 44px 1fr;gap:0 8px;padding:6px 18px 0;color:var(--mut);font-size:12.5px}
+#pick .cols span{text-align:center}
+#pick ol{list-style:none;margin:0;padding:4px 10px 10px;overflow:auto;overscroll-behavior:contain}
+#pick li{display:grid;grid-template-columns:44px 44px 1fr;gap:0 8px;align-items:center;min-height:48px;padding:0 8px;border-radius:10px}
+#pick li.in{background:var(--hover)}
+#pick li.in .v{color:var(--accent)}
+#pick label{display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
+#pick input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+#pick input:disabled{opacity:.25}
+#pick .who{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"v l" "v t";column-gap:10px;align-items:baseline}
+#pick .v{grid-area:v;font-weight:650;font-variant-numeric:tabular-nums}
+#pick .l{grid-area:l;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pick .l:empty::before{content:"No label";color:var(--mut)}
+#pick .t{grid-area:t;color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums}
+#pick footer{padding:8px 18px 12px;border-top:1px solid var(--line);color:var(--mut);font-size:13px;display:flex;justify-content:space-between;gap:10px}
+#pick footer b{color:var(--fg);font-weight:650;font-variant-numeric:tabular-nums}
+@media (min-width:860px){#pick .sheet{inset:72px auto auto 50%;transform:translateX(-50%);width:520px;max-height:min(80vh,720px);border-radius:14px;border-bottom:1px solid var(--line)}}
+
+/* Facts about what is shown, then the page itself. */
+#about{max-width:72ch;margin:0;padding:12px 16px 8px;color:var(--mut);font-size:13px;line-height:1.45}
+#about p{margin:0 0 4px}
+#about ins{background:var(--tint);text-decoration:none;border-radius:3px;padding:0 .1em;color:var(--fg)}
+#about del{text-decoration:line-through;text-decoration-color:var(--accent);text-decoration-thickness:.12em;background:repeating-linear-gradient(135deg,transparent 0 3px,var(--hatch) 3px 4px);border-radius:3px;padding:0 .1em}
+#status{padding:40px 16px;color:var(--mut)}
+#status[hidden]{display:none}
+.link{all:unset;color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+#stage{position:relative}
+#frame{display:block;width:100%;height:60vh;border:0;background:transparent}
+/* Everything drawn over the page lives here, placed from the page's own layout: gutter bars and picture marks. */
+#over{position:absolute;inset:0;pointer-events:none}
+.bar{position:absolute;width:4px;border-radius:2px;background:var(--accent);opacity:.55;pointer-events:auto;cursor:pointer;min-height:14px;border:0;padding:0}
+.bar::before{content:"";position:absolute;inset:-6px -12px}
+.bar.cur{opacity:1;width:6px;margin-left:-1px}
+.bar.gone{background:transparent;border:2px dashed var(--accent);height:10px;min-height:10px;width:10px;border-radius:50%;opacity:.7;margin:0}
+.bar.gone.cur{opacity:1;border-style:solid}
+@media (prefers-reduced-motion:no-preference){.bar{transition:opacity .15s ease}}
+/* A changed picture gets a ring on its edge and frames on the areas that differ; words only when there is nothing to frame. */
+.ring{position:absolute;border:2px solid var(--accent);border-radius:8px}
+.ring[hidden]{display:none}
+.ring.removed{border-style:dashed}
+.ring.same{border-style:dotted}
+.ring.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.fr{position:absolute;border:2px solid var(--accent);border-radius:4px;background:var(--fill)}
+.tag{position:absolute;transform:translate(-50%,-50%);padding:1px 8px;border:0;border-radius:999px;background:var(--accent);color:var(--on);font-size:12px;font-weight:600;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:pointer}
+.tag[hidden]{display:none}
+.tag.same{background:var(--bg);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+
+/* The inspector: one picture at full width, compared four ways. */
+#insp{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--fg)}
+#insp::backdrop{background:#0b0f1399}
+#insp[open]{display:flex;flex-direction:column}
+#insp header{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px;padding-top:max(6px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
+#insp h2{flex:1;min-width:0;margin:0;font-size:15px;font-weight:650;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#insp h2 small{display:block;font-size:12.5px;font-weight:400;color:var(--mut);overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:4px;margin:10px 16px 0;padding:3px;border-radius:10px;background:var(--hover);border:1px solid var(--line)}
+.tabs[hidden]{display:none}
+.tabs button{flex:1;min-width:0;min-height:38px;padding:0 4px;border:0;border-radius:8px;background:none;color:var(--mut);font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs button[aria-pressed=true]{background:var(--bg);color:var(--fg);font-weight:600;box-shadow:0 1px 3px #0002}
+#ibody{flex:1;overflow:auto;padding:10px 16px 16px;overscroll-behavior:contain}
+.istage{position:relative;width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--hover)}
+.istage img,.istage canvas{display:block;width:100%;height:auto}
+.istage .top{position:absolute;inset:0;width:100%;height:100%}
+.istage .rule{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent);box-shadow:0 0 0 1px #fff8}
+.istage .vtag{position:absolute;top:6px;padding:1px 7px;border-radius:6px;background:#000a;color:#fff;font-size:12px;font-weight:600}
+.istage .vtag.l{left:6px}.istage .vtag.r{right:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two figure{margin:0;min-width:0}
+.two figcaption{font-size:12.5px;color:var(--mut);margin-top:3px}
+.two img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.swipe{display:block;width:100%;height:44px;margin:4px 0 0;accent-color:var(--accent)}
+#inote{margin:10px 0 0;font-size:13.5px;line-height:1.45;color:var(--mut)}
+#inote b{color:var(--fg);font-weight:650}
+#size{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:transparent;cursor:pointer}
+#size[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#ibody.actual .istage{width:max-content;max-width:none}
+#ibody.actual .istage img,#ibody.actual .istage canvas{width:auto;max-width:none}
+#ibody.actual .two{grid-template-columns:max-content max-content;width:max-content}
+#ibody.actual .two img{width:auto;max-width:none}
+@media (min-width:860px){#insp{width:min(960px,92vw);height:92vh;margin:auto;border:1px solid var(--line);border-radius:14px;overflow:hidden}}
+</style>
+</head>
+<body>
+<header id="top"><div class="rows">
+ <div class="row">
+  <a id="page" href="#" title="Open the page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span id="pageTitle">…</span></a>
+  <button id="pair" type="button" aria-haspopup="dialog" aria-expanded="false" title="Pick the two versions"><span id="pairText">…</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+  <span id="spacer"></span>
+  <button id="dels" type="button" aria-pressed="false">Hide deletions</button>
+ </div>
+ <div class="row">
+  <button class="step" id="prev" type="button" aria-label="Previous change" disabled><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+  <button class="step" id="next" type="button" aria-label="Next change" disabled><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+  <span id="count" aria-live="polite"></span>
+  <span id="crumb"></span>
+ </div>
+</div></header>
+<dialog id="pick" aria-labelledby="pickTitle"><div class="sheet">
+ <header><h2 id="pickTitle">Compare versions</h2><button class="icon" id="pickClose" type="button" aria-label="Close"><svg viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></header>
+ <div class="cols"><span>From</span><span>To</span><span style="text-align:left">Saved versions, newest first</span></div>
+ <ol id="pickList"></ol>
+ <footer><span>The page is shown as it is in To, with what changed since From marked.</span><b id="pickCount"></b></footer>
+</div></dialog>
+<dialog id="insp" aria-labelledby="ititle">
+ <header><h2 id="ititle"><span id="ikind"></span><small id="iwhere"></small></h2><button class="icon" id="iclose" type="button" aria-label="Close"><svg viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></header>
+ <div class="tabs" id="itabs" role="group" aria-label="How to compare"><button type="button" data-m="framed">Framed</button><button type="button" data-m="swipe">Swipe</button><button type="button" data-m="two">Side by side</button><button type="button" data-m="diff">Pixels</button></div>
+ <div id="ibody"><div id="iwrap"></div><p id="inote"></p><button id="size" type="button" aria-pressed="false">Actual size</button></div>
+</dialog>
+<div id="about"></div>
+<p id="status">Loading…</p>
+<div id="stage" hidden><iframe id="frame" title="The newer version, with changes marked" sandbox="allow-same-origin"></iframe><div id="over"></div></div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const frame=$('#frame'),over=$('#over'),stage=$('#stage'),status=$('#status'),about=$('#about'),insp=$('#insp');
+const strip=s=>String(s||'').replace(/\s+/g,'');
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fmt=ts=>{const d=new Date(ts*1000);return d.toLocaleDateString([],{day:'numeric',month:'short'})+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const SHORT=60; // non-space characters: about one line on a phone. Longer removals fold into a line.
+
+// Styles that go into the rendered page. Only the marks are loud; everything else is the page's own.
+// Nothing here changes how the page lays out its own elements: marks are inline, rings are drawn outside.
+const MARKS=`
+:root{--rl:#c2410c;--rl-on:#fff;--rl-tint:#c2410c2e;--rl-wash:#c2410c17;--rl-hatch:#c2410c38}
+@media (prefers-color-scheme:dark){:root{--rl:#fb923c;--rl-on:#0f1418;--rl-tint:#fb923c42;--rl-wash:#fb923c26;--rl-hatch:#fb923c45}}
+html{overflow:hidden}
+ins.rl-ins{background:var(--rl-tint)!important;color:inherit;text-decoration:none!important;border-radius:3px;padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+del.rl-del{color:inherit;opacity:.8;text-decoration:line-through!important;text-decoration-color:var(--rl)!important;text-decoration-thickness:.12em;background:repeating-linear-gradient(135deg,transparent 0 3px,var(--rl-hatch) 3px 4px)!important;border-radius:3px;padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.rl-run{display:inline}
+.rl-add{background-color:var(--rl-wash)!important;box-shadow:0 0 0 5px var(--rl-wash);border-radius:4px}
+.rl-rem{opacity:.62!important;text-decoration:line-through;text-decoration-color:var(--rl);text-decoration-thickness:.1em;background-image:repeating-linear-gradient(135deg,transparent 0 6px,var(--rl-hatch) 6px 8px)!important;box-shadow:0 0 0 5px var(--rl-hatch);border-radius:4px}
+.rl-cur{outline:2px solid var(--rl)!important;outline-offset:3px;border-radius:6px}
+img.rl-pic{cursor:pointer}
+/* A removed block folds into one line that says what it was. The line stays when deletions are hidden. */
+details.rl-gone{display:block;margin:6px 0;padding:0;border:0;background:none;list-style:none;text-decoration:none}
+details.rl-gone>summary{display:flex;align-items:flex-start;gap:8px;min-height:40px;padding:8px 10px;border:1px dashed var(--rl);border-radius:8px;background:var(--rl-wash);cursor:pointer;list-style:none;color:inherit;font-size:13.5px;font-weight:400;line-height:1.35;text-align:left}
+details.rl-gone>summary::-webkit-details-marker{display:none}
+details.rl-gone>summary::before{content:"";flex:none;width:7px;height:7px;margin:4px 2px 0 0;border:solid var(--rl);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+details.rl-gone[open]>summary::before{transform:rotate(45deg);margin-top:2px}
+details.rl-gone[open]>summary{margin-bottom:8px}
+details.rl-gone.rl-short>summary{display:none}
+html.rl-hide details.rl-gone.rl-short>summary{display:flex}
+.rl-x{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
+.rl-k{color:var(--rl);font-weight:650}
+/* Table rows cannot fold: a removed row comes back as a row, and a stand-in row takes its place when deletions are hidden. */
+tr.rl-ph{display:none}
+html.rl-hide tr.rl-ph{display:table-row}
+html.rl-hide tr.rl-rem{display:none!important}
+tr.rl-ph>td,tr.rl-cells>td{padding:6px 10px;font-size:13.5px;line-height:1.35;border:1px dashed var(--rl);background:var(--rl-wash)}
+.rl-cells .rl-rem{opacity:.75!important;box-shadow:none;background-image:none!important;text-decoration:line-through;text-decoration-color:var(--rl)}
+html.rl-hide .rl-cells .rl-rem{display:none!important}
+/* With deletions hidden, a removed word leaves a dotted caret where it was. */
+html.rl-hide del.rl-del{display:inline-block;width:0;height:.9em;padding:0;margin:0 2px;overflow:hidden;vertical-align:-.12em;border-left:2px dotted var(--rl);background:none!important;color:transparent;opacity:1;text-decoration:none!important}
+`;
+
+const base='__BASE__';
+const slug=decodeURIComponent(location.pathname.slice((base+'/changes/').length).replace(/\/$/,''));
+let index=null,data=null,hunks=[],cur=-1,doc=null,ro=null,state={slug,from:null,to:null},images=[],hideOn=false;
+let pairMap=new Map(),placed=new Map(); // old block -> its new counterpart; old removed unit -> what stands in for it
+let shown=null,mode='framed'; // the picture in the inspector, and the last compare view picked
+const writeKey=()=>{try{return localStorage.getItem('served-html-key')||''}catch(e){return ''}};
+async function api(path,body){
+  const r=await fetch(base+path,body?{method:'POST',credentials:'same-origin',cache:'no-store',
+    headers:{'Content-Type':'application/json','X-Served-Html':'1','X-Served-Html-Key':writeKey()},body:JSON.stringify(body)}:{credentials:'same-origin',cache:'no-store'});
+  const out=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(out.message||'The comparison did not load ('+r.status+').'),{data:out});
+  return out;
+}
+const verURL=n=>new URL(base+'/v/'+encodeURIComponent(slug)+'/'+n+'/',location.href).href;
+const texts=new Map();
+async function versionText(n){
+  if(!texts.has(n))texts.set(n,fetch(verURL(n),{credentials:'same-origin',cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Version '+n+' did not load ('+r.status+').');return r.text()}));
+  try{return await texts.get(n)}catch(e){texts.delete(n);throw e}
+}
+// Relative links and pictures in a saved version resolve inside that version.
+function withBase(text,href){
+  const tag='<base href="'+esc(href)+'">',h=/<head[^>]*>/i.exec(text);
+  if(h)return text.slice(0,h.index+h[0].length)+tag+text.slice(h.index+h[0].length);
+  const d=/^\s*<!doctype[^>]*>/i.exec(text);return d?d[0]+tag+text.slice(d[0].length):tag+text;
+}
+// A removed picture is copied into the newer page, so its address must not depend on where it lands.
+function absolute(old){
+  for(const e of old.querySelectorAll('[src]'))e.setAttribute('src',e.src);
+  for(const e of old.querySelectorAll('a[href]'))e.setAttribute('href',e.href);
+  // Candidates are split at a comma and a space: a data: address has a comma of its own.
+  for(const e of old.querySelectorAll('[srcset]'))e.setAttribute('srcset',e.getAttribute('srcset').trim().split(/,\s+/).map(part=>{
+    const [u,...rest]=part.split(/\s+/);if(/^data:/i.test(u))return part;try{return [new URL(u,e.baseURI).href,...rest].join(' ')}catch(x){return part}}).join(', '));
+}
+
+async function boot(){
+  const q=new URLSearchParams(location.search);
+  await show(Number(q.get('from'))||null,Number(q.get('to'))||null);
+}
+
+async function show(from,to){
+  cur=-1;hunks=[];images=[];shown=null;over.innerHTML='';stage.hidden=true;status.hidden=false;status.textContent='Loading…';
+  if(insp.open)insp.close();
+  $('#prev').disabled=$('#next').disabled=true;$('#count').textContent='';$('#crumb').textContent='';
+  let d;
+  try{d=await api('/api/changes?page='+encodeURIComponent(slug)+(from?'&from='+from:'')+(to?'&to='+to:''))}
+  catch(e){
+    const vs=e.data&&e.data.versions;
+    if(vs&&vs.length>1){index={title:slug,versions:vs};data=null;state={slug,from:null,to:null};renderPicker();
+      status.innerHTML=esc(e.message)+' <button type="button" class="link" id="again">Pick versions</button>';$('#again').onclick=()=>$('#pair').click()}
+    else status.textContent=vs?'This page has one saved version so far: there is nothing to compare yet.':e.message;
+    return}
+  index={title:d.title,versions:d.versions};state={slug,from:d.from,to:d.to};
+  $('#page').href=d.live;$('#pageTitle').textContent=d.title;
+  try{const [o,n]=await Promise.all([versionText(d.from),versionText(d.to)]);data=Object.assign({old_html:o,new_html:n},d)}
+  catch(e){status.textContent=e.message;return}
+  try{history.replaceState(null,'',location.pathname+'?from='+d.from+'&to='+d.to)}catch(e){}
+  document.title=d.title+': v'+d.from+' to v'+d.to;
+  $('#pairText').textContent='v'+d.from+' → v'+d.to;
+  renderPicker();
+  // Opening what changed shows this version, so it counts as seen; an unpaired browser is not asked.
+  api('/api/seen',{page:slug,version:d.to}).catch(()=>{});
+  const old=new DOMParser().parseFromString(withBase(data.old_html,verURL(d.from)),'text/html');absolute(old);
+  frame.onload=()=>{frame.onload=null;doc=frame.contentDocument;place(old)};
+  frame.srcdoc=withBase(data.new_html,verURL(d.to));
+}
+
+// ---- Picking two versions
+function renderPicker(){
+  const {from,to}=state;
+  $('#pickList').innerHTML=[...index.versions].sort((a,b)=>b.n-a.n).map(v=>
+    '<li'+(v.n>=from&&v.n<=to?' class="in"':'')+'>'
+    +'<label><input type="radio" name="from" value="'+v.n+'"'+(v.n===from?' checked':'')+(to&&v.n>=to?' disabled':'')+' aria-label="From v'+v.n+'"></label>'
+    +'<label><input type="radio" name="to" value="'+v.n+'"'+(v.n===to?' checked':'')+(from&&v.n<=from?' disabled':'')+' aria-label="To v'+v.n+'"></label>'
+    +'<span class="who"><span class="v">v'+v.n+'</span><span class="l">'+esc(v.label||'')+'</span><span class="t">'+fmt(v.created)+'</span></span></li>').join('');
+  $('#pickCount').textContent=data?plural(data.hunks.length,'change'):'';
+}
+$('#pickList').addEventListener('change',e=>{
+  const t=e.target;if(!t.matches('input[type=radio]'))return;
+  const n=Number(t.value);
+  const from=t.name==='from'?n:state.from,to=t.name==='to'?n:state.to;
+  if(from&&to&&from<to)show(from,to);else{state.from=from;state.to=to;renderPicker()}
+});
+$('#pair').onclick=()=>{const d=$('#pick');if(d.open){d.close();return}try{d.showModal()}catch(e){d.setAttribute('open','')}$('#pair').setAttribute('aria-expanded','true')};
+$('#pickClose').onclick=()=>$('#pick').close();
+$('#pick').onclick=e=>{if(e.target===$('#pick'))$('#pick').close()};
+$('#pick').addEventListener('close',()=>$('#pair').setAttribute('aria-expanded','false'));
+
+// ---- Finding blocks in a rendered document
+// The path first, then the same text in the same kind of element.
+function locate(root,block){
+  if(!block)return null;
+  if(block.tag==='img')return locateImg(root,block);
+  const want=strip(block.text);
+  let el=null;
+  try{el=root.querySelector(block.path)}catch(e){}
+  if(el&&strip(el.textContent)===want)return el;
+  const tag=block.tag||'*';
+  let best=null;
+  for(const c of root.body.querySelectorAll(tag)){if(strip(c.textContent)===want){best=c;break}}
+  if(!best&&tag!=='*')for(const c of root.body.querySelectorAll('*')){
+    if(strip(c.textContent)===want&&(!best||best.contains(c)))best=c}
+  return best;
+}
+function locateImg(root,block){
+  const byIndex=(root.rlImages||root.images)[block.img_index];
+  let byPath=null;try{byPath=root.querySelector(block.path)}catch(e){}
+  if(byPath&&byPath.tagName==='IMG'&&(byPath===byIndex||!byIndex))return byPath;
+  return byIndex||byPath||null;
+}
+const depth=el=>{let d=0;for(let e=el;e;e=e.parentElement)d++;return d};
+const ancestorAt=(el,d)=>{let e=el;while(e&&depth(e)>d)e=e.parentElement;return e&&depth(e)===d?e:null};
+const SKIP='select,textarea,script,style,svg,noscript,template';
+// Whether everything a reader sees inside el (words and pictures) belongs to one of the given blocks.
+// Words on buttons do not count, as the diff leaves them out; pictures inside buttons do.
+function coveredBy(el,blocks){
+  const inside=n=>blocks.some(b=>b===n||b.contains(n));
+  const walk=el.ownerDocument.createTreeWalker(el,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>{
+    if(n.nodeType===1)return n.tagName==='IMG'?NodeFilter.FILTER_ACCEPT:n.matches(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_SKIP;
+    return strip(n.data)&&!n.parentElement.closest('button')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});
+  let any=false;
+  for(let n;(n=walk.nextNode());){any=true;if(!inside(n))return false}
+  return any;
+}
+// The largest element around a block whose every word and picture changed with it: a whole card comes
+// back as a card, a lone paragraph as a paragraph.
+function unitFor(el,blocks){
+  let u=el;
+  while(u.parentElement&&u.parentElement!==u.ownerDocument.body&&coveredBy(u.parentElement,blocks))u=u.parentElement;
+  return u;
+}
+const dedupe=units=>units.filter((u,i)=>!units.some((v,j)=>j!==i&&v!==u&&v.contains(u))).filter((u,i,a)=>a.indexOf(u)===i);
+const byDocOrder=(a,b)=>a===b?0:(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)?-1:1;
+// Where a hidden block sits: the end of what is above it, else the start of what is below.
+function anchorRect(el){
+  const r=el.getBoundingClientRect();if(r.height)return {top:r.top,bottom:r.bottom,left:r.left};
+  for(let e=el.previousElementSibling;e;e=e.previousElementSibling){const b=e.getBoundingClientRect();if(b.height)return {top:b.bottom,bottom:b.bottom,left:b.left}}
+  for(let e=el.nextElementSibling;e;e=e.nextElementSibling){const b=e.getBoundingClientRect();if(b.height)return {top:b.top,bottom:b.top,left:b.left}}
+  const b=(el.parentElement||el).getBoundingClientRect();return {top:b.top,bottom:b.top,left:b.left};
+}
+
+// ---- Marking the page
+function place(old){
+  doc.documentElement.appendChild(Object.assign(doc.createElement('style'),{textContent:MARKS}));
+  doc.addEventListener('click',e=>{
+    const img=e.target.closest&&e.target.closest('img');
+    if(img&&img.rlChange){e.preventDefault();inspect(img.rlChange);return}
+    const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;e.preventDefault();
+    const href=a.getAttribute('href');if(href.startsWith('#')){const t=doc.getElementById(href.slice(1));if(t)scrollTo(t)}else open(a.href,'_blank','noopener')});
+  let unplaced=0;pairMap=new Map();placed=new Map();
+  doc.rlImages=[...doc.images];old.rlImages=[...old.images];
+  hunks=data.hunks.map((h,i)=>({i,kind:h.kind,heading:h.heading,context:h.context,nodes:[],images:[],text:false}));
+  const plans=data.hunks.map((h,i)=>{
+    const H=hunks[i];
+    const before=h.before?(()=>{try{return doc.querySelector(h.before)}catch(e){return null}})():null;
+    const after=h.after?(()=>{try{return doc.querySelector(h.after)}catch(e){return null}})():null;
+    const addedEls=[],removedEls=[],words=[],replaced=[],imgBoth=[];
+    // A removed block goes back between the new blocks it sat between in the diff.
+    const near=new Map(),pending=[];let lastNew=null;
+    for(const p of h.pairs){
+      let n=null;
+      if(p.image){
+        if(p.old&&p.new){n=locateImg(doc,p.new);const o=locateImg(old,p.old);if(n){imgBoth.push({o,n});if(o)pairMap.set(o,n)}else unplaced++}
+        else if(p.new){n=locateImg(doc,p.new);if(n)addedEls.push(n);else unplaced++}
+        else if(p.old){const o=locateImg(old,p.old);if(o){removedEls.push(o);pending.push(o)}else unplaced++}
+      }else{
+        H.text=true;
+        if(p.new&&p.old){n=locate(doc,p.new);if(n){const o=locate(old,p.old);if(o)pairMap.set(o,n);if(p.words&&!rewritten(p))words.push({n,w:p.words});else replaced.push({n,o})}else unplaced++}
+        else if(p.new){n=locate(doc,p.new);if(n)addedEls.push(n);else unplaced++}
+        else if(p.old){const o=locate(old,p.old);if(o){removedEls.push(o);pending.push(o)}else unplaced++}
+      }
+      if(n){for(const o of pending)near.set(o,{prev:lastNew,next:n});pending.length=0;lastNew=n}
+    }
+    for(const o of pending)near.set(o,{prev:lastNew,next:null});
+    return {H,before,after,addedEls,removedEls,words,replaced,imgBoth,near};
+  });
+  for(const {H,before,after,addedEls,removedEls,words,replaced,imgBoth,near} of plans){
+    // Added: one wash per whole added unit.
+    for(const u of dedupe(addedEls.map(el=>unitFor(el,addedEls)))){
+      openDetails(u);u.classList.add('rl-add');H.nodes.push(u);regImgsIn(u,'added',H);
+    }
+    // Reworded blocks, and blocks too different to pair word by word: the old wording comes back before the new.
+    for(const {n,w} of words){openDetails(n);markWords(n,w);H.nodes.push(n)}
+    for(const {n,o} of replaced){openDetails(n);n.classList.add('rl-add');H.nodes.push(n);
+      if(o){const d=fold([o],[clone(o)],true);n.parentNode.insertBefore(d,n);H.nodes.push(d);regImgsIn(d,'removed',H)}}
+    // Removed: whole units come back where they were, grouped by the parent they shared.
+    const unitOf=new Map();for(const el of removedEls){const u=unitFor(el,removedEls);if(!unitOf.has(u))unitOf.set(u,el)}
+    const units=dedupe([...unitOf.keys()]).sort(byDocOrder),groups=[];
+    for(const u of units){const g=groups[groups.length-1];if(g&&g.parent===u.parentElement)g.units.push(u);else groups.push({parent:u.parentElement,units:[u]})}
+    let cursor=before,lastPrev;
+    for(const g of groups){
+      const tag=g.units[0].tagName,n=g.units.length,d=depth(g.parent);
+      const nr=near.get(unitOf.get(g.units[0]))||{prev:null,next:null},next=nr.next||after;
+      if(nr.prev!==lastPrev){cursor=nr.prev||before;lastPrev=nr.prev}
+      if(tag==='TD'||tag==='TH'){
+        // Cells cannot be put back without adding columns: one stand-in row lists them under the row they were in.
+        const row=doc.createElement('tr');row.className='rl-gone rl-cells';
+        const td=doc.createElement('td');td.colSpan=100;
+        const k=doc.createElement('b');k.className='rl-k';k.textContent=n===1?'Cell removed:':n+' cells removed:';td.append(k,' ');
+        g.units.forEach((u,i)=>{const s=doc.createElement('span');s.className='rl-rem';s.textContent=(i?', ':'')+textOf(u);td.appendChild(s)});
+        row.appendChild(td);
+        const ref=cursor||next||before,anc=ref&&ancestorAt(ref,d);
+        if(!(anc&&anc.parentElement))continue;
+        anc.parentElement.insertBefore(row,anc.nextSibling);H.nodes.push(row);cursor=row;continue;
+      }
+      const clones=g.units.map(clone);
+      if(/^(TR|THEAD|TBODY|TFOOT|CAPTION|COLGROUP|COL)$/.test(tag)){
+        g.units.forEach((u,i)=>{const c=clones[i];if(!putBack(c,[u]))insertAt(c,d,cursor,next,before);openDetails(c.parentElement);H.nodes.push(c);cursor=c;regImgsIn(c,'removed',H)});
+        if(tag==='TR'){
+          const ph=doc.createElement('tr');ph.className='rl-ph';const td=doc.createElement('td');td.colSpan=100;
+          const k=doc.createElement('b');k.className='rl-k';k.textContent=n===1?'Row removed:':n+' rows removed:';
+          td.append(k,' '+g.units.map(u=>[...u.children].map(textOf).filter(Boolean).join(', ')).join('; '));
+          ph.appendChild(td);cursor.parentNode.insertBefore(ph,cursor.nextSibling);H.nodes.push(ph);
+        }
+        continue;
+      }
+      const f=fold(g.units,clones,false);
+      if(!putBack(f,g.units))insertAt(f,d,cursor,next,before);openDetails(f.parentElement);H.nodes.push(f);cursor=f;
+      for(const c of clones)regImgsIn(c,'removed',H);
+    }
+    // Replaced pictures: the new one stays in place; its ring and frames are drawn over the page once compared.
+    for(const {o,n} of imgBoth){openDetails(n);const ch=regImg(n,'replaced',H);ch.oldImg=o;H.images.push(ch);H.nodes.push(n)}
+    H.nodes.sort(byDocOrder);
+  }
+  hunks=hunks.filter(h=>h.nodes.length);
+  images=hunks.flatMap(h=>h.images);
+  describe(unplaced);
+  const win=frame.contentWindow;
+  const fit=()=>{frame.style.height=Math.max(doc.documentElement.scrollHeight,doc.body.scrollHeight)+'px';drawPics();drawBars()};
+  ro=new win.ResizeObserver(fit);ro.observe(doc.documentElement);ro.observe(doc.body);
+  doc.addEventListener('toggle',()=>requestAnimationFrame(fit),true);
+  setHide(hideOn);
+  fit();status.hidden=true;stage.hidden=false;
+  $('#prev').disabled=$('#next').disabled=!hunks.length;
+  setCount();
+  requestAnimationFrame(fit);
+  compareImages();
+}
+
+// Where a removed unit goes back: after the nearest older sibling that is still on the page (or already stands
+// in for a removed one), else before the nearest younger one, else inside the counterpart of its parent.
+function putBack(node,units){
+  for(let s=units[0].previousElementSibling;s;s=s.previousElementSibling){
+    const c=placed.get(s)||counterpart(s);if(c){c.parentNode.insertBefore(node,c.nextSibling);return done()}}
+  for(let s=units[units.length-1].nextElementSibling;s;s=s.nextElementSibling){
+    const c=placed.get(s)||counterpart(s);if(c){c.parentNode.insertBefore(node,c);return done()}}
+  const p=units[0].parentElement;
+  if(p&&p!==p.ownerDocument.body){let pc=null;try{pc=doc.querySelector(pathOf(p))}catch(e){}
+    const head=p.querySelector('h1,h2,h3,h4,h5,h6,summary');
+    if(pc&&pc.tagName===p.tagName&&!pc.closest('.rl-gone,.rl-rem')&&(!head||cleanStrip(pc).includes(strip(head.textContent)))){pc.appendChild(node);return done()}}
+  return false;
+  function done(){for(const u of units)placed.set(u,node);return true}
+}
+// The element in the new page that an old element became: a paired block, else the same words in the same kind of element.
+function counterpart(e){
+  if(pairMap.has(e))return pairMap.get(e);
+  if(e.tagName==='IMG'||e.matches(SKIP))return null;
+  const want=strip(e.textContent);
+  if(!want){ // a wordless wrapper, like the button around a picture: follow its picture, then climb back up
+    const im=e.querySelector('img'),n=im&&pairMap.get(im);if(!n)return null;
+    let k=0;for(let x=im;x&&x!==e;x=x.parentElement)k++;
+    let c=n;for(let i=0;i<k&&c.parentElement&&c.parentElement!==doc.body;i++)c=c.parentElement;
+    return c.tagName===e.tagName?c:null;
+  }
+  let el=null;try{el=doc.querySelector(pathOf(e))}catch(x){}
+  if(el&&el.tagName===e.tagName&&!el.closest('.rl-gone,.rl-rem')&&cleanStrip(el)===want)return el;
+  for(const c of doc.body.querySelectorAll(e.tagName)){if(!c.closest('.rl-gone,.rl-rem')&&cleanStrip(c)===want)return c}
+  return null;
+}
+function pathOf(e){const parts=[];for(let x=e;x&&x.nodeType===1;x=x.parentElement){let i=1;for(let s=x.previousElementSibling;s;s=s.previousElementSibling)i++;parts.unshift(x.tagName.toLowerCase()+':nth-child('+i+')')}return parts.join('>')}
+// The page's own words in an element, leaving out the marks already added.
+function cleanStrip(el){
+  const w=doc.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.rl-del,.rl-rem,.rl-gone')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  let s='';for(let n;(n=w.nextNode());)s+=n.data;return strip(s);
+}
+// Word marks stop helping once most of a block changed: interleaved old and new words read as neither.
+// Such a block shows as new, with its old wording folded away before it.
+function rewritten(p){
+  const eq=p.words.filter(w=>w[0]==='eq').reduce((n,w)=>n+w[1].length,0),all=p.old.text.length+p.new.text.length;
+  const runs=p.words.filter(w=>w[0]!=='eq').length;
+  return 2*eq/all<.6&&(all>160||(all>60&&runs>=6));
+}
+// After the block before it, at the same level; else before the block after it; else at the end.
+function insertAt(node,d,cursor,after,before){
+  for(const [ref,side] of [[cursor,'after'],[after,'before'],[before,'after']]){
+    if(!ref)continue;const anc=ancestorAt(ref,d);if(!anc)continue;
+    let child=ref;while(child!==anc&&child.parentElement!==anc)child=child.parentElement;
+    if(child===anc){if(!anc.parentElement)continue;if(side==='after')anc.parentElement.insertBefore(node,anc.nextSibling);else anc.parentElement.insertBefore(node,anc)}
+    else if(side==='after')anc.insertBefore(node,child.nextSibling);else anc.insertBefore(node,child);
+    return true;
+  }
+  (cursor&&cursor.parentNode?cursor.parentNode:doc.body).appendChild(node);return false;
+}
+function clone(el){
+  const c=doc.importNode(el,true);
+  for(const n of [c,...c.querySelectorAll('[id]')])n.removeAttribute('id');
+  c.classList.add('rl-rem');c.setAttribute('aria-label','Removed');
+  return c;
+}
+function openDetails(el){for(let e=el;e;e=e.parentElement)if(e.tagName==='DETAILS'&&!e.classList.contains('rl-gone'))e.open=true}
+const oneLine=t=>String(t||'').replace(/\s+/g,' ').trim();
+// Words as a reader sees them: text nodes joined with spaces, so a badge glued to a heading stays a word apart.
+const textOf=el=>{const w=el.ownerDocument.createTreeWalker(el,NodeFilter.SHOW_TEXT);let out='';
+  for(let n;(n=w.nextNode());){const t=n.data;if(!t)continue;
+    if(out&&!/\s$/.test(out)&&!/^\s/.test(t)&&!/^[.,;:!?)\]}]/.test(t)&&!/[(\[{]$/.test(out))out+=' ';out+=t}
+  return oneLine(out)};
+// A heading's name, without a trailing badge (a short span at its end, like "3 commits local").
+function headText(h){
+  const c=h.cloneNode(true);
+  for(let i=0;i<2;i++){
+    while(c.lastChild&&c.lastChild.nodeType===3&&!strip(c.lastChild.data))c.lastChild.remove();
+    const l=c.lastChild;
+    if(!l||l.nodeType!==1||!/^(SPAN|SMALL|B|I|EM|STRONG|KBD|SUP|SUB)$/.test(l.tagName)||textOf(l).split(' ').length>3||!textOf(c).startsWith(textOf(c).replace(textOf(l),'').trim())||textOf(c)===textOf(l))break;
+    l.remove();
+  }
+  return textOf(c)||textOf(h);
+}
+// What a removed unit is called, and what it was, for the line that stands in for it.
+function nounOf(u){
+  const t=u.tagName;
+  if(/^H[1-6]$/.test(t))return 'heading';
+  if(t==='P')return 'paragraph';
+  if(t==='LI')return 'item';
+  if(t==='FIGURE'||t==='IMG'||t==='PICTURE')return 'picture';
+  if(t==='BLOCKQUOTE')return 'quote';
+  if(t==='PRE')return 'code block';
+  if(t==='TABLE')return 'table';
+  if(t==='DETAILS'||t==='SECTION')return 'section';
+  if(t==='LABEL')return 'option';
+  if(t==='FOOTER')return 'footer';
+  if(t==='FIGCAPTION')return 'caption';
+  if(u.querySelector('h1,h2,h3,h4,h5,h6'))return 'card';
+  if(u.querySelector('img'))return 'picture';
+  return 'block';
+}
+function titleOf(u){
+  const h=u.matches('h1,h2,h3,h4,h5,h6,summary')?u:u.querySelector('h1,h2,h3,h4,h5,h6,summary');
+  let t=h?headText(h):'';
+  if(!t){const cap=u.querySelector('figcaption'),img=u.tagName==='IMG'?u:u.querySelector('img');t=(cap&&textOf(cap))||(img&&oneLine(img.getAttribute('alt')))||''}
+  if(!t)t=textOf(u);
+  const w=t.split(' ');
+  return w.length>10?w.slice(0,10).join(' ')+'…':w.join(' ');
+}
+// Removed blocks fold into a line saying what they were. One short block stays in view, faded, until deletions are hidden.
+function fold(units,clones,was){
+  const d=doc.createElement('details');d.className='rl-gone';
+  const s=doc.createElement('summary'),x=doc.createElement('span');x.className='rl-x';
+  const k=doc.createElement('b');k.className='rl-k';
+  const nouns=units.map(nounOf),noun=new Set(nouns).size===1?nouns[0]:'block',n=units.length;
+  k.textContent=was?'Was:':n===1?cap(noun)+' removed:':n+' '+noun+'s removed:';
+  x.append(k,' '+units.map(titleOf).join(', '));
+  s.appendChild(x);d.appendChild(s);for(const c of clones)d.appendChild(c);
+  if(n===1&&units[0].tagName!=='IMG'&&!units[0].querySelector('img')&&strip(units[0].textContent).length<=SHORT){d.classList.add('rl-short');d.open=true}
+  return d;
+}
+function setHide(on){
+  hideOn=on;
+  const b=$('#dels');b.setAttribute('aria-pressed',String(on));b.textContent=on?'Show deletions':'Hide deletions';
+  if(!doc)return;
+  doc.documentElement.classList.toggle('rl-hide',on);
+  for(const d of doc.querySelectorAll('details.rl-gone'))d.open=on?false:d.classList.contains('rl-short');
+  drawPics();drawBars();
+}
+
+// ---- Pictures: a ring and frames drawn over the page, and the inspector on tap.
+function regImgsIn(root,kind,H){for(const img of (root.tagName==='IMG'?[root]:root.querySelectorAll('img')))H.images.push(regImg(img,kind,H))}
+function regImg(img,kind,hunk){
+  if(img.rlChange)return img.rlChange;
+  const ring=document.createElement('div');ring.className='ring '+kind;ring.hidden=true;over.appendChild(ring);
+  const tag=document.createElement('button');tag.type='button';tag.className='tag';tag.hidden=true;over.appendChild(tag);
+  const ch={kind,img,hunk,ring,tag,alt:img.getAttribute('alt')||'',oldImg:null,a:null,b:null,result:null,rect:null};
+  tag.onclick=()=>inspect(ch);
+  img.rlChange=ch;img.classList.add('rl-pic');
+  return ch;
+}
+// The source the page shows right now: a <picture> may pick a dark-mode file.
+function srcOf(img){
+  const pic=img.parentElement&&img.parentElement.tagName==='PICTURE'?img.parentElement:null;
+  if(pic&&frame.contentWindow)for(const s of pic.querySelectorAll('source[srcset]')){
+    const m=s.getAttribute('media');if(!m||frame.contentWindow.matchMedia(m).matches)return s.getAttribute('srcset').split(/\s+/)[0]}
+  return img.currentSrc||img.getAttribute('src');
+}
+// Inside a closed fold an element still answers with a box; it is not on view.
+const visible=el=>!el.closest('details:not([open])')&&(el.checkVisibility?el.checkVisibility():true);
+function drawPics(){
+  for(const ch of images){
+    const r=ch.img.getBoundingClientRect();ch.rect=r;
+    const on=r.width>4&&r.height>4&&visible(ch.img);
+    ch.ring.hidden=!on;ch.tag.hidden=!on||!ch.tag.textContent;
+    if(!on)continue;
+    ch.ring.style.cssText='left:'+(r.left-2)+'px;top:'+(r.top-2)+'px;width:'+(r.width+4)+'px;height:'+(r.height+4)+'px';
+    ch.ring.classList.toggle('cur',cur>=0&&hunks[cur]===ch.hunk);
+    ch.tag.style.cssText='left:'+(r.left+r.width/2)+'px;top:'+r.bottom+'px;max-width:'+Math.max(60,r.width-8)+'px';
+  }
+}
+async function compareImages(){
+  const mine=data;
+  for(const ch of images){
+    if(ch.kind!=='replaced')continue;
+    try{
+      const [a,b]=await Promise.all([loadImg(srcOf(ch.oldImg)),loadImg(srcOf(ch.img))]);
+      if(data!==mine)return;
+      ch.a=a;ch.b=b;ch.result=compare(a,b);
+    }catch(e){ch.result={error:true}}
+    paint(ch);
+    await new Promise(r=>setTimeout(r,0));
+  }
+  setCount();describeImages();
+}
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+const frameBox=b=>{const p=.008;return 'left:'+Math.max(0,b.x-p)*100+'%;top:'+Math.max(0,b.y-p)*100+'%;width:'+Math.min(1,b.w+2*p)*100+'%;height:'+Math.min(1,b.h+2*p)*100+'%'};
+function paint(ch){
+  const r=ch.result;if(!r)return;
+  ch.ring.classList.toggle('same',!!r.same);
+  ch.ring.innerHTML=r.error||r.same||r.whole?'':r.boxes.map(b=>'<i class="fr" style="'+frameBox(b)+'"></i>').join('');
+  ch.tag.textContent=r.error?'Replaced':r.same?'Looks the same':r.whole?'Mostly different':r.many?'Differs in many places':'';
+  ch.tag.classList.toggle('same',!!r.same);
+  drawPics();
+  if(shown===ch&&insp.open)inspect(ch);
+}
+// Pixels that differ: a pixel counts only when no neighbour in
+// the old picture matches it (a re-capture can shift by a pixel), lone specks are noise, and nearby cells
+// make one patch. Both pictures are scaled to the same size first.
+const MAXW=720;
+function compare(a,b){
+  const w=Math.min(MAXW,b.naturalWidth),h=Math.round(b.naturalHeight*w/b.naturalWidth);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
+  x.drawImage(a,0,0,w,h);const A=x.getImageData(0,0,w,h).data;x.clearRect(0,0,w,h);x.drawImage(b,0,0,w,h);const B=x.getImageData(0,0,w,h).data;
+  const out=x.createImageData(w,h),o=out.data,hit=new Uint8Array(w*h);
+  const at=(i,k)=>Math.abs(A[k]-B[i])+Math.abs(A[k+1]-B[i+1])+Math.abs(A[k+2]-B[i+2]);
+  for(let y=0;y<h;y++)for(let X=0;X<w;X++){const i=(y*w+X)*4;if(at(i,i)<=60)continue;let best=1e9;
+    for(let dy=-1;dy<=1&&best>60;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=X+dx;if(yy<0||xx<0||yy>=h||xx>=w)continue;const v=at(i,(yy*w+xx)*4);if(v<best)best=v}
+    if(best>60)hit[y*w+X]=1}
+  const C=6,cw=Math.ceil(w/C),chh=Math.ceil(h/C),cnt=new Uint16Array(cw*chh),on=new Uint8Array(cw*chh);
+  for(let y=0;y<h;y++)for(let X=0;X<w;X++)if(hit[y*w+X])cnt[((y/C)|0)*cw+((X/C)|0)]++;
+  let cells=0;for(let k=0;k<on.length;k++)if(cnt[k]>=4){on[k]=1;cells++}
+  for(let y=0;y<h;y++)for(let X=0;X<w;X++){const i=(y*w+X)*4,g=(B[i]*.3+B[i+1]*.59+B[i+2]*.11)*.35+165;
+    if(hit[y*w+X]&&on[((y/C)|0)*cw+((X/C)|0)]){o[i]=249;o[i+1]=115;o[i+2]=22}else{o[i]=o[i+1]=o[i+2]=g}o[i+3]=255}
+  const seen=new Uint8Array(cw*chh),boxes=[],G=3;
+  for(let k=0;k<on.length;k++){if(!on[k]||seen[k])continue;let bx0=cw,by0=chh,bx1=-1,by1=-1,sum=0;const q=[k];seen[k]=1;
+    while(q.length){const c2=q.pop(),cx=c2%cw,cy=(c2-cx)/cw;sum+=cnt[c2];if(cx<bx0)bx0=cx;if(cx>bx1)bx1=cx;if(cy<by0)by0=cy;if(cy>by1)by1=cy;
+      for(let dy=-G;dy<=G;dy++)for(let dx=-G;dx<=G;dx++){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=cw||ny>=chh)continue;const m=ny*cw+nx;if(on[m]&&!seen[m]){seen[m]=1;q.push(m)}}}
+    if(sum>=80)boxes.push({x:bx0*C/w,y:by0*C/h,w:(bx1-bx0+1)*C/w,h:(by1-by0+1)*C/h})}
+  if(!boxes.length)cells=0;
+  x.putImageData(out,0,0);
+  const share=Math.min(1,cells*C*C/(w*h));
+  const r={canvas:c,share,boxes,places:boxes.length,sized:a.naturalWidth!==b.naturalWidth||a.naturalHeight!==b.naturalHeight,same:share===0,whole:false,many:false};
+  if(boxes.some(b=>b.w*b.h>.8)||share>.5){r.whole=true;r.boxes=[]}
+  else if(boxes.length>12){const x0=Math.min(...boxes.map(b=>b.x)),y0=Math.min(...boxes.map(b=>b.y));
+    r.boxes=[{x:x0,y:y0,w:Math.max(...boxes.map(b=>b.x+b.w))-x0,h:Math.max(...boxes.map(b=>b.y+b.h))-y0}];r.many=true}
+  return r;
+}
+const pct=v=>v<.001?'under 0.1%':v<.01?(v*100).toFixed(1)+'%':Math.round(v*100)+'%';
+
+// The inspector: the picture at full width, with the four ways to compare when there are two of them.
+async function inspect(ch){
+  shown=ch;
+  try{
+    if(ch.kind==='added'&&!ch.b)ch.b=await loadImg(srcOf(ch.img));
+    if(ch.kind==='removed'&&!ch.a)ch.a=await loadImg(srcOf(ch.img));
+  }catch(e){}
+  if(shown!==ch)return;
+  const r=ch.result,h=ch.hunk;
+  $('#ikind').textContent=ch.kind==='added'?'Picture added':ch.kind==='removed'?'Picture removed':r&&r.same?'Picture re-captured':'Picture replaced';
+  $('#iwhere').textContent='v'+state.from+' → v'+state.to+(h.heading?', '+h.heading:'')+(h.context?' › '+h.context:'');
+  const two=ch.kind==='replaced'&&r&&!r.error&&!r.same&&ch.a&&ch.b;
+  $('#itabs').hidden=!two;
+  if(!insp.open){$('#ibody').classList.remove('actual');$('#size').setAttribute('aria-pressed','false');$('#size').textContent='Actual size'}
+  showMode(two?mode:'one');
+  if(!insp.open){try{insp.showModal()}catch(e){insp.setAttribute('open','')}}
+}
+function showMode(m){
+  const ch=shown,wrap=$('#iwrap'),L='v'+state.from,R='v'+state.to,r=ch.result;
+  if(m!=='one'&&!(r&&!r.error&&ch.a&&ch.b))m='one';
+  for(const t of $('#itabs').querySelectorAll('button'))t.setAttribute('aria-pressed',String(t.dataset.m===m));
+  if(m!=='one')mode=m;
+  wrap.innerHTML='';
+  const st=()=>{const s=document.createElement('div');s.className='istage';wrap.appendChild(s);return s};
+  const frames=s=>{for(const b of (r&&r.boxes||[])){const f=document.createElement('i');f.className='fr';f.style.cssText=frameBox(b);s.appendChild(f)}};
+  if(m==='one'){const im=ch.kind==='removed'?ch.a:ch.b;const s=st();if(im)s.appendChild(im.cloneNode())}
+  else if(m==='framed'){const s=st();s.appendChild(ch.b.cloneNode());frames(s)}
+  else if(m==='diff'){const s=st();s.appendChild(r.canvas);frames(s)}
+  else if(m==='two'){
+    const t=document.createElement('div');t.className='two';
+    for(const [im,capt] of [[ch.a,'Before, '+L],[ch.b,'Now, '+R]]){const f=document.createElement('figure'),fc=document.createElement('figcaption');fc.textContent=capt;f.append(im.cloneNode(),fc);t.appendChild(f)}
+    wrap.appendChild(t);
+  }else{
+    const s=st(),base=ch.b.cloneNode(),top=ch.a.cloneNode(),rule=document.createElement('div');top.className='top';rule.className='rule';
+    s.append(base,top,rule);s.insertAdjacentHTML('beforeend','<span class="vtag l">'+L+'</span><span class="vtag r">'+R+'</span>');
+    const inp=document.createElement('input');inp.type='range';inp.min=0;inp.max=100;inp.value=50;inp.className='swipe';inp.setAttribute('aria-label','Swipe between '+L+' and '+R);wrap.appendChild(inp);
+    const set=v=>{top.style.clipPath='inset(0 '+(100-v)+'% 0 0)';rule.style.left=v+'%'};set(50);inp.oninput=()=>set(Number(inp.value));
+  }
+  let n;
+  if(ch.kind==='added')n='Added in '+R+'.';
+  else if(ch.kind==='removed')n='Removed in '+R+'.';
+  else if(!r)n='Comparing the pictures…';
+  else if(r.error)n='The pictures could not be compared.';
+  else if(r.same)n='<b>Looks the same.</b> The file was replaced, but no pixel differs visibly.';
+  else if(r.whole)n='<b>Mostly different:</b> '+pct(r.share)+' of the picture.';
+  else n='<b>'+(r.places===1?'1 place differs':r.places+' places differ')+'</b>, '+pct(r.share)+' of the picture, framed.';
+  if(r&&r.sized&&ch.a&&ch.b)n+=' Size changed from '+ch.a.naturalWidth+'×'+ch.a.naturalHeight+' to '+ch.b.naturalWidth+'×'+ch.b.naturalHeight+'.';
+  if(ch.alt)n+=' '+esc(ch.alt);
+  $('#inote').innerHTML=n;
+}
+$('#itabs').onclick=e=>{const t=e.target.closest('button');if(t&&shown&&!$('#itabs').hidden)showMode(t.dataset.m)};
+$('#size').onclick=()=>{const b=$('#size'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.textContent=on?'Fit to width':'Actual size';$('#ibody').classList.toggle('actual',on)};
+$('#iclose').onclick=()=>insp.close();
+insp.onclick=e=>{if(e.target===insp)insp.close()};
+insp.addEventListener('close',()=>{shown=null});
+
+// Word marks: offsets count only non-space characters, so the diff's spacing and the page's need not agree.
+function markWords(el,words){
+  guardRuns(el);
+  const chars=[];
+  const walk=doc.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+  for(let n;(n=walk.nextNode());)for(let i=0;i<n.data.length;i++)if(!/\s/.test(n.data[i]))chars.push([n,i]);
+  const ops=[];let pos=0;
+  const text=words.filter(w=>w[0]!=='del').map(w=>w[1]).join('');
+  const index=[];for(let i=0;i<text.length;i++)if(!/\s/.test(text[i]))index.push(i);
+  for(const [k,t] of words){
+    const n=strip(t).length;
+    if(k==='ins'&&n){ops.push({k,at:pos,end:pos+n})}
+    else if(k==='del'&&n){
+      const i=pos<index.length?index[pos]:text.length;
+      ops.push({k,at:pos,text:t.trim(),before:i>0&&!/[\s(\[{“"']/.test(text[i-1]),after:i<text.length&&!/[\s.,;:!?)\]}”"']/.test(text[i])});
+    }
+    if(k!=='del')pos+=n;
+  }
+  if(pos!==chars.length)return void el.classList.add('rl-add'); // the page's text is not what was diffed; mark the block whole
+  // Back to front, so earlier offsets stay valid while later text is split and wrapped.
+  for(const op of ops.reverse()){
+    const r=doc.createRange();
+    if(op.k==='ins'){
+      const [sn,so]=chars[op.at],[en,eo]=chars[op.end-1];
+      r.setStart(sn,so);r.setEnd(en,eo+1);
+      const ins=doc.createElement('ins');ins.className='rl-ins';ins.appendChild(r.extractContents());r.insertNode(ins);
+    }else{
+      const del=doc.createElement('del');del.className='rl-del';del.textContent=op.text;
+      let node,off;
+      if(op.at<chars.length)[node,off]=chars[op.at];else{[node,off]=chars[chars.length-1];off+=1}
+      r.setStart(node,off);r.collapse(true);
+      const frag=doc.createDocumentFragment();
+      if(op.before)frag.appendChild(doc.createTextNode(' '));
+      frag.appendChild(del);
+      if(op.after)frag.appendChild(doc.createTextNode(' '));
+      r.insertNode(frag);
+    }
+  }
+}
+// Text that sits directly in a flex or grid box is one item; split by marks it would become several, each on
+// its own row. Wrapping such text first keeps it one item, laid out as before.
+function guardRuns(el){
+  const win=doc.defaultView,walk=doc.createTreeWalker(el,NodeFilter.SHOW_TEXT),todo=[];
+  for(let n;(n=walk.nextNode());){
+    if(!strip(n.data))continue;
+    let p=n.parentElement;while(p&&win.getComputedStyle(p).display==='contents')p=p.parentElement;
+    if(p&&/flex|grid|box/.test(win.getComputedStyle(p).display))todo.push(n);
+  }
+  for(const n of todo){const s=doc.createElement('span');s.className='rl-run';n.parentNode.insertBefore(s,n);s.appendChild(n)}
+}
+
+// ---- Words about what is shown
+function describe(unplaced){
+  const n=hunks.length,k={changed:0,added:0,removed:0};
+  for(const h of hunks)k[h.kind]=(k[h.kind]||0)+1;
+  const vf=index.versions.find(v=>v.n===state.from)||{},vt=index.versions.find(v=>v.n===state.to)||{};
+  const kinds=[['changed',k.changed],['added',k.added],['removed',k.removed]].filter(x=>x[1]).map(x=>x[1]+' '+x[0]).join(', ');
+  const pics=images.length,pk={replaced:0,added:0,removed:0};for(const c of images)pk[c.kind]++;
+  const picWords=['replaced','added','removed'].filter(k=>pk[k]).map(k=>pk[k]+' '+k).join(', ');
+  about.innerHTML='<p>v'+state.to+' is shown'+(vt.label?', “'+esc(vt.label)+'”':'')+(vt.created?', '+fmt(vt.created):'')+'. Compared with v'+state.from+(vf.label?', “'+esc(vf.label)+'”':'')+(vf.created?', '+fmt(vf.created):'')+'. '
+   +(n?esc(kinds)+'.'+(pics?' Pictures: '+esc(picWords)+'.':''):'No changes in the words or pictures.')+'</p>'
+   +'<p><ins>Added words</ins> are marked; <del>removed words</del> are struck through where they were. A removed block folds into a line that says what it was; tap the line to see it, faded. '
+   +(pics?'A replaced picture has the areas that differ framed; tap any marked picture to compare the two versions at full width. ':'')
+   +'Styling and layout are not compared. Scripts in the page are off.'
+   +(unplaced?' '+plural(unplaced,'change')+' could not be placed on the page.':'')
+   +'<span id="picsNote"></span></p>';
+}
+function describeImages(){
+  const same=images.filter(c=>c.result&&c.result.same).length;
+  $('#picsNote').textContent=same?' '+same+' of the replaced pictures '+(same===1?'is':'are')+' a re-capture with no visible difference.':'';
+}
+
+// ---- Change bars in the page's own left gutter, one per marked block, drawn from their positions.
+function drawBars(){
+  if(!doc)return;
+  for(const b of over.querySelectorAll('.bar'))b.remove();
+  const rects=hunks.map(h=>h.nodes.map(n=>n.getBoundingClientRect()).filter(r=>r.height));
+  let edge=Infinity;for(const rs of rects)for(const r of rs)edge=Math.min(edge,r.left);
+  const x=Math.max(2,(edge===Infinity?16:edge)-12);
+  hunks.forEach((h,i)=>{
+    const runs=[];
+    for(const r of rects[i].sort((a,b)=>a.top-b.top)){
+      const last=runs[runs.length-1];
+      if(last&&r.top<=last.bottom+8)last.bottom=Math.max(last.bottom,r.bottom);else runs.push({top:r.top,bottom:r.bottom});
+    }
+    if(!runs.length){
+      // Everything in this change is hidden: a hollow mark where it was.
+      const a=anchorRect(h.nodes[0]);
+      const b=bar(h,i);b.className+=' gone';b.style.top=a.top-5+'px';b.style.left=Math.max(0,x-3)+'px';over.appendChild(b);return;
+    }
+    for(const run of runs){const b=bar(h,i);b.style.top=run.top+'px';b.style.height=Math.max(14,run.bottom-run.top)+'px';b.style.left=x+'px';over.appendChild(b)}
+  });
+}
+function bar(h,i){const b=document.createElement('button');b.type='button';b.className='bar'+(i===cur?' cur':'');b.setAttribute('aria-label',label(h));b.onclick=()=>go(i);return b}
+const kindWord={changed:'Changed',added:'Added',removed:'Removed'};
+function word(h){
+  if(h.images.length&&!h.text){
+    const kinds=new Set(h.images.map(c=>c.result&&c.result.same?'same':c.kind));
+    if(kinds.size===1){const k=[...kinds][0];return k==='same'?'Picture re-captured':k==='added'?'Picture added':k==='removed'?'Picture removed':'Picture replaced'}
+    return 'Pictures changed';
+  }
+  return kindWord[h.kind]+(h.images.length?', with pictures':'');
+}
+const label=h=>word(h)+': '+h.heading+(h.context?' › '+h.context:'');
+
+// ---- Stepping
+function setCount(){
+  const n=hunks.length;
+  $('#count').textContent=n?(cur<0?plural(n,'change'):(cur+1)+' of '+n):'No changes';
+  const h=hunks[cur];
+  $('#crumb').innerHTML=h?'<span class="kind">'+esc(word(h))+'</span>'+esc(h.heading)+(h.context?'<span class="ctx">'+esc(h.context)+'</span>':''):(n?'Step through the changes, or tap a bar in the margin.':'');
+  $('#prev').disabled=!n||cur<=0;$('#next').disabled=!n||cur>=n-1;
+}
+function go(i){
+  if(i<0||i>=hunks.length)return;
+  if(cur>=0)for(const n of hunks[cur].nodes)n.classList.remove('rl-cur');
+  cur=i;
+  const h=hunks[i];
+  for(const n of h.nodes)n.classList.add('rl-cur');
+  const first=h.nodes.find(n=>n.getBoundingClientRect().height)||h.nodes[0];
+  scrollTo(first);
+  setCount();drawPics();drawBars();
+}
+function scrollTo(el){
+  const ref=anchorRect(el);
+  const y=frame.getBoundingClientRect().top+window.scrollY+ref.top-$('#top').offsetHeight-20;
+  window.scrollTo({top:Math.max(0,y),behavior:reduced?'auto':'smooth'});
+}
+
+$('#prev').onclick=()=>go(cur-1);
+$('#next').onclick=()=>go(cur<0?0:cur+1);
+$('#dels').onclick=()=>setHide($('#dels').getAttribute('aria-pressed')!=='true');
+document.addEventListener('keydown',e=>{
+  if(insp.open||e.target.closest('select,input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'||e.key==='j'){e.preventDefault();go(cur<0?0:cur+1)}
+  else if(e.key==='ArrowLeft'||e.key==='k'){e.preventDefault();go(cur-1)}
+});
+window.addEventListener('resize',()=>{drawPics();drawBars()});
+
+boot();
+})();
+</script>
+<script src="__BASE__/_shell.js" defer></script>
+</body>
+</html>

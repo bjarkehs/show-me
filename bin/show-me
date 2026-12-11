@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""show-me: HTML pages from this computer, with comments you can answer.
+
+  show-me try          a trial that installs nothing; Ctrl-C ends it and leaves nothing behind
+  show-me install      install the page server and the agent skills
+      --tailnet        also open pages on your other devices, over Tailscale
+      --this-computer  pages on this computer only, without asking
+      --no-skills      leave your agents' skills alone
+  show-me uninstall    remove what install added; your pages and comments stay
+
+Anything else (ensure, url, status, stop, tailnet, pair ...) goes to the page server's own command, `htmlserve`.
+"""
+import argparse
+import os
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+SCRIPTS = REPO / "skills/serve-html-tailnet/scripts"
+HTMLSERVE = ["bash", str(SCRIPTS / "htmlserve.sh")]
+ME = sys.argv[0]
+# Where Claude Code keeps its plugins, which bring the skills along.
+IN_PLUGIN = REPO.parent.name == "show-me" and "cache" in REPO.parts
+PAGES = Path(os.environ.get("SERVED_HTML_ROOT", "~/served-html")).expanduser()
+
+
+def htmlserve(*args):
+    """Runs htmlserve.sh. Returns its exit code and KEY=VALUE lines."""
+    done = subprocess.run([*HTMLSERVE, *args], stdout=subprocess.PIPE, text=True)
+    found = dict(line.split("=", 1) for line in done.stdout.splitlines() if "=" in line)
+    for key in ("WARNING", "ERROR"):
+        if key in found:
+            print(f"{key.capitalize()}: {found[key]}", file=sys.stderr)
+    return done.returncode, found
+
+
+def add_first_page(root):
+    """A first page to look at, unless there are pages already."""
+    root.mkdir(parents=True, exist_ok=True)
+    if not any(not p.name.startswith(".") for p in root.iterdir()):
+        shutil.copytree(REPO / "examples/hello", root / "hello")
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def answers(url):
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(url, timeout=1):
+            return True
+    except OSError:
+        return False
+
+
+def try_it():
+    # SIGTERM ends it like Ctrl-C, so a closed terminal leaves nothing behind either.
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, signal.default_int_handler)
+    with tempfile.TemporaryDirectory(prefix="show-me-try-") as tmp:
+        pages, state, port = Path(tmp, "pages"), Path(tmp, "state.db"), free_port()
+        env = {**os.environ, "SERVED_HTML_TAILSCALE": "off", "SERVED_HTML_STATE": str(state), "SERVED_HTML_ROOT": str(pages)}
+        add_first_page(pages)
+        url = f"http://127.0.0.1:{port}/html/files/hello/"
+        with open(Path(tmp, "log"), "w+") as log:
+            server = subprocess.Popen([sys.executable, "-B", str(SCRIPTS / "served_html_server.py"), "--bind", "127.0.0.1", "--port",
+                                       str(port), "--root", str(pages), "--state", str(state)], env=env, stdout=log, stderr=log)
+            try:
+                end = time.monotonic() + 15
+                while not answers(url):
+                    if server.poll() is not None or time.monotonic() > end:
+                        log.seek(0)
+                        print("The trial did not start:\n" + log.read()[-2000:], file=sys.stderr)
+                        return 1
+                    time.sleep(0.1)
+                code = subprocess.run([sys.executable, "-B", str(SCRIPTS / "served_html_cli.py"), "pair"], env=env, text=True,
+                                      stdout=subprocess.PIPE, check=True).stdout.split("CODE=")[1].split()[0]
+                print(f"show-me is running. Open this page:\n\n  {url}\n\n"
+                      f"To comment on it, press Comment and enter {code} (good for 10 minutes).\n"
+                      "Ctrl-C ends the trial and leaves nothing behind.", flush=True)
+                server.wait()
+                print("The trial's server stopped.", file=sys.stderr)
+                return 1
+            except KeyboardInterrupt:
+                print("\nEnded. Nothing was installed.")
+                return 0
+            finally:
+                server.terminate()
+                server.wait()
+
+
+def has_tailscale():
+    return bool(shutil.which("tailscale")) or os.path.exists("/Applications/Tailscale.app/Contents/MacOS/Tailscale")
+
+
+def ask(question):
+    try:
+        return input(question + " [y/N] ").strip().lower() in ("y", "yes")
+    except EOFError:
+        return False
+
+
+def install(args):
+    missing = [tool for tool in ("curl", "lsof") if not shutil.which(tool)]
+    if missing:
+        print(f"show-me needs {' and '.join(missing)}. Install that and try again.", file=sys.stderr)
+        return 1
+    add_first_page(PAGES)
+    skills = None
+    if not args.no_skills and not IN_PLUGIN:
+        skills = subprocess.run([sys.executable, str(REPO / "scripts/link-skills.py")], capture_output=True, text=True)
+    before = htmlserve("tailnet")[1].get("TAILNET")
+    tailnet = args.tailnet
+    if before == "off" and not tailnet and not args.this_computer and has_tailscale() and sys.stdin.isatty():
+        tailnet = ask("Open your pages on your phone and other devices too, over Tailscale?\n"
+                      "Anyone your tailnet lets reach this computer could read them; at work that may be colleagues.")
+    if tailnet:
+        code, found = htmlserve("tailnet", "on")
+    elif args.this_computer and before == "on":
+        code, found = htmlserve("tailnet", "off")
+    else:
+        code, found = htmlserve("install")
+    if code and "STARTED" not in found:
+        return code
+    home = found.get("URL_INDEX")
+    print("\nshow-me is installed." + (f" Your pages: {home}" if home else ""))
+    if found["STARTED"] != "launchd":
+        print("It runs now, but won't start by itself at login" +
+              (": run install again from the Mac's own desktop." if sys.platform == "darwin" else f"; {ME} ensure starts it."))
+    if home and "THIS_COMPUTER_ONLY" in found:
+        print(f"They open on this computer only. For your phone: {ME} tailnet on")
+    if skills and skills.returncode:
+        print("The skills were not added:\n" + skills.stderr.split("error: ")[-1].strip() +
+              f"\nTo back those up and add them: python3 {REPO / 'scripts/link-skills.py'} --replace")
+    elif skills:
+        print('Start a new agent session and ask: "show me the plan as a page".')
+    return code
+
+
+def uninstall(args):
+    code, _ = htmlserve("uninstall")
+    if code:
+        return code
+    for agent in (".claude", ".agents"):
+        for name in ("show-me", "serve-html-tailnet"):
+            link = Path.home() / agent / "skills" / name
+            if link.is_symlink() and link.resolve() == REPO / "skills" / name:
+                link.unlink()
+    state = Path(os.environ.get("SERVED_HTML_STATE", "~/.local/share/served-html/state.db")).expanduser().parent
+    print(f"show-me is uninstalled. Still here, yours to keep or delete:\n"
+          f"  your pages                 {PAGES}\n  comments and old versions  {state}\n  show-me itself             " +
+          ("the plugin: claude plugin uninstall show-me" if IN_PLUGIN else str(REPO)))
+    return 0
+
+
+def main():
+    if sys.version_info < (3, 9):
+        sys.exit("show-me needs Python 3.9 or newer; this is " + sys.version.split()[0] + ".")
+    command = sys.argv[1] if len(sys.argv) > 1 else "help"
+    if command in ("help", "-h", "--help"):
+        print(__doc__, flush=True)
+        # Every other command in full, only for who asks for help by name.
+        return subprocess.run([*HTMLSERVE, "help"]).returncode if len(sys.argv) > 1 else 0
+    if command not in ("try", "install", "uninstall"):
+        os.execvp("bash", [*HTMLSERVE, *sys.argv[1:]])
+    parser = argparse.ArgumentParser(prog="show-me " + command)
+    if command == "install":
+        where = parser.add_mutually_exclusive_group()
+        where.add_argument("--tailnet", action="store_true")
+        where.add_argument("--this-computer", action="store_true")
+        parser.add_argument("--no-skills", action="store_true")
+    args = parser.parse_args(sys.argv[2:])
+    return try_it() if command == "try" else install(args) if command == "install" else uninstall(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

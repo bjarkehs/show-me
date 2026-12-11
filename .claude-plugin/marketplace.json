@@ -1,0 +1,12 @@
+{
+  "name": "show-me",
+  "description": "show-me: pages from your agent, with comments it can answer.",
+  "owner": { "name": "show-me" },
+  "plugins": [
+    {
+      "name": "show-me",
+      "source": "./",
+      "description": "Your agent shows you plans, designs and reports as web pages you can open on any of your devices and comment on."
+    }
+  ]
+}

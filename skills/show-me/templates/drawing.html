@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TITLE: name the subject in 2–5 words. -->
+<title>Drawing parts</title>
+<style>
+  /* ===== Exhibit CSS: the same tokens and figure as motion.html and decide.html. ===== */
+  :root{
+    --paper:#fbfbf9;--ink:#1b1d22;--mute:#656a73;--rule:#d8dad6;--panel:#ffffff;--sunk:#f0f1ee;
+    --decide:#1f4e9c;--decide-soft:#e6edf9;--proposed:#237a4f;--defaulted:#8a5a00;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --paper:#14161b;--ink:#e8e7e2;--mute:#9b9ea6;--rule:#2d3038;--panel:#1b1e25;--sunk:#22252d;
+    --decide:#9db6f0;--decide-soft:#1d2a44;--proposed:#7fd0a0;--defaulted:#e6b652;
+  }}
+  figure.exhibit{margin:0;max-width:calc(var(--w,480) * 1px)}
+  /* A drawing needs no frame of its own: it sits on the page. */
+  figure.exhibit figcaption{margin:8px 0 0;font-size:13.5px;color:var(--mute)}
+  /* ===== end exhibit CSS ===== */
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main,header{max-width:1360px;margin:0 auto;padding:0 clamp(16px,3.5vw,48px)}
+  header{padding-top:40px}
+  h1{font-size:28px;line-height:1.15;margin:0 0 10px}
+  .lede{margin:0 0 12px;color:var(--mute);font-size:15px;max-width:68ch}
+  section{padding:26px 0 22px;border-top:1px solid var(--rule)}
+  section>h2{margin:0 0 6px;font-size:18px;line-height:1.3}
+  section>h3{margin:26px 0 12px;font-size:15px}
+  section>p{margin:0 0 14px;color:var(--mute);max-width:68ch}
+  code{font-family:var(--mono);font-size:.9em;background:var(--sunk);padding:.05em .3em;border-radius:3px}
+  .sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px 28px}
+  .part{margin:0;display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center}
+  .part figcaption{font-size:13.5px;line-height:1.35;color:var(--mute)}
+  .part figcaption b{display:block;color:var(--ink);font-weight:600}
+  .swipe{overflow-x:auto}
+  .swipe>svg{min-width:calc(var(--w,480) * 1px)}
+
+  /* ===== Drawing CSS: copy from here to "end drawing CSS". It uses the exhibit colour tokens
+     (--ink --mute --paper --panel --sunk --decide --proposed --defaulted). references/drawing.md has the rules. ===== */
+  :root{--gone:#b4232c;--hair:#c3c6c1}
+  @media (prefers-color-scheme:dark){:root{--gone:#ff8a8f;--hair:#474c57}}
+  /* One unit is one pixel. Set --w to the viewBox width; the drawing is never shown bigger than that. */
+  svg.d{display:block;width:100%;height:auto;max-width:calc(var(--w,480) * 1px);overflow:visible;color:var(--ink);--bg:var(--paper);
+    font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif}
+  /* Words: a name (.n), a note (.s), a plain label. Two sizes, never bigger, never coloured. */
+  svg.d text{fill:var(--ink);font-size:13px}
+  svg.d .n{font-size:14px;font-weight:600}
+  svg.d .s{fill:var(--mute)}
+  svg.d .mid{text-anchor:middle}
+  svg.d .end{text-anchor:end}
+  /* Colour is a role. Put it on a line, a mark or a group; lines, marks and numerals take it, words do not. */
+  svg.d .c-go{color:var(--decide)}      /* the path this drawing is about */
+  svg.d .c-ok{color:var(--proposed)}    /* works, lands, allowed */
+  svg.d .c-no{color:var(--gone)}        /* refused, stops, removed */
+  svg.d .c-wait{color:var(--defaulted)} /* waiting, not yet */
+  svg.d .c-mute{color:var(--mute)}      /* asides */
+  /* Pictures: a thing is a soft body with ink lines on it. */
+  svg.d .thing{fill:var(--sunk);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+  svg.d .ink{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  svg.d .inkf{fill:var(--ink)}
+  svg.d .sm{stroke-width:1.2}
+  svg.d .frame{fill:none;stroke:var(--ink);stroke-width:1.5}
+  svg.d .pane{fill:var(--sunk)}
+  /* Lines: a connector, the one route that matters, an answer coming back, a hair line for axes. */
+  svg.d .w{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  svg.d .w.route{stroke-width:2.5}
+  svg.d .w.strong{stroke-width:2}
+  svg.d .w.back{stroke-dasharray:.1 4.5}
+  svg.d .w.hair{stroke:var(--hair);stroke-width:1}
+  svg.d .hd{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  svg.d .hd.strong{stroke-width:2.5}
+  svg.d .road{fill:none;stroke:currentColor;stroke-width:4}
+  svg.d .road.main{stroke-width:6}
+  svg.d .road.dots{stroke:var(--hair);stroke-dasharray:2 5}
+  /* Marks: where a route meets a part, where it stops, small state marks, a slot that is taken or free. */
+  svg.d .stn{fill:var(--bg);stroke:currentColor;stroke-width:2}
+  svg.d .stop{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+  svg.d .mk{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  svg.d .slot{fill:var(--ink);opacity:.8}
+  svg.d .slot.free{fill:none;stroke:var(--hair);stroke-width:1.2;opacity:1}
+  svg.d .slot.on{fill:currentColor;opacity:1}
+  svg.d .wash{fill:currentColor;opacity:.1}
+  svg.d .gap{fill:var(--bg)}
+  /* Numbers: a step numeral beside its route (.k), a numbered pin, a red pin for a finding. */
+  svg.d .k{font-size:13px;font-weight:700;fill:currentColor}
+  svg.d .pin circle{fill:var(--ink);stroke:var(--bg);stroke-width:2}
+  svg.d .pin text{font-size:13px;font-weight:700;text-anchor:middle;fill:var(--bg)}
+  svg.d .pin.hot circle{fill:var(--gone)}
+  svg.d .btn{fill:var(--decide)}
+  svg.d .onbtn{fill:var(--bg)}
+  /* Fine line, for parts with no shape of their own: <svg class="d line">. Pen strokes, nothing filled. */
+  svg.d.line .box{fill:none;stroke:var(--ink);stroke-width:1}
+  svg.d.line .w,svg.d.line .hd{stroke-width:1}
+  svg.d.line .w.strong{stroke-width:2}
+  svg.d.line .w.back{stroke-dasharray:.1 3.6}
+  svg.d.line .pin circle{fill:var(--bg);stroke:currentColor;stroke-width:1}
+  svg.d.line .pin text{font-weight:600;fill:currentColor}
+  svg.d.line .pin.hot{color:var(--gone)}
+  svg.d.line .pin.hot circle{fill:var(--bg)}
+  svg.d.line .slot{opacity:1}
+  svg.d.line .slot.free{stroke:var(--mute);stroke-width:1}
+  /* ===== end drawing CSS ===== */
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Drawing parts</h1>
+  <p class="lede">The look of a show-me drawing, ready to copy: the drawing CSS, the parts, and five worked drawings. <code>references/drawing.md</code> has the rules.</p>
+</header>
+
+<main>
+
+<!-- PARTS: each part is drawn in a 40 x 40 cell from (0, 0). Copy the shapes inside its <svg> into your drawing,
+     wrapped in <g transform="translate(X Y)"> to place it. Keep lines between parts outside any moved group. -->
+<section>
+  <h2>Things</h2>
+  <p>A part is drawn as the thing it is. If nothing here fits and you cannot draw it in six strokes, it has no shape of its own: use a Fine line box.</p>
+  <div class="sheet">
+    <!-- browser: a web page, a site, an app in a browser -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="browser"><rect class="thing" x="2" y="6" width="36" height="28" rx="4"/><path class="ink" d="M2 14.5H38"/><circle class="inkf" cx="7.5" cy="10.3" r="1.2"/><circle class="inkf" cx="12" cy="10.3" r="1.2"/></svg><figcaption><b>browser</b> a web page, a site, an app in a browser</figcaption></figure>
+    <!-- phone: a phone, a mobile app -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="phone"><rect class="thing" x="12" y="5" width="16" height="30" rx="3.5"/><path class="ink" d="M18 30.5h4"/></svg><figcaption><b>phone</b> a phone, a mobile app</figcaption></figure>
+    <!-- person: a user, a customer, a colleague -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="person"><circle class="thing" cx="20" cy="13" r="5.5"/><path class="thing" d="M9 34a11 10 0 0 1 22 0z"/></svg><figcaption><b>person</b> a user, a customer, a colleague</figcaption></figure>
+    <!-- people: a team, several agents, a group -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="people"><circle class="ink" cx="8" cy="15" r="3.4"/><path class="ink" d="M1.5 28a6.5 6.3 0 0 1 13 0"/><circle class="ink" cx="20" cy="15" r="3.4"/><path class="ink" d="M13.5 28a6.5 6.3 0 0 1 13 0"/><circle class="ink" cx="32" cy="15" r="3.4"/><path class="ink" d="M25.5 28a6.5 6.3 0 0 1 13 0"/></svg><figcaption><b>people</b> a team, several agents, a group</figcaption></figure>
+    <!-- service: a server, an API, a backend service -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="service"><rect class="thing" x="0" y="4" width="40" height="32" rx="5"/><path class="ink" d="M0 20H40M25 12h8M25 28h8"/><circle class="inkf" cx="8" cy="12" r="1.5"/><circle class="inkf" cx="8" cy="28" r="1.5"/></svg><figcaption><b>service</b> a server, an API, a backend service</figcaption></figure>
+    <!-- code: a program, a script, a code change -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="code"><rect class="thing" x="0" y="5" width="40" height="30" rx="5"/><path class="ink" d="M0 14.5H40"/><circle class="inkf" cx="6.5" cy="9.8" r="1.3"/><circle class="inkf" cx="11.5" cy="9.8" r="1.3"/><path class="ink" d="M13.5 21l-3.5 3.5 3.5 3.5M26.5 21l3.5 3.5-3.5 3.5M22.5 19.5l-5 10"/></svg><figcaption><b>code</b> a program, a script, a code change</figcaption></figure>
+    <!-- terminal: a terminal, a pane, a command line -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="terminal"><rect class="thing" x="0" y="4" width="40" height="32" rx="5"/><path class="ink" d="M0 13H40M8 19l5 4-5 4M17 28h8"/><circle class="inkf" cx="6" cy="8.5" r="1.2"/><circle class="inkf" cx="10.5" cy="8.5" r="1.2"/></svg><figcaption><b>terminal</b> a terminal, a pane, a command line</figcaption></figure>
+    <!-- store: a database, a store, saved data -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="store"><path class="thing" d="M9 11v18a11 4 0 0 0 22 0v-18a11 4 0 0 0-22 0a11 4 0 0 0 22 0"/></svg><figcaption><b>store</b> a database, a store, saved data</figcaption></figure>
+    <!-- queue: a queue, waiting messages, a list of jobs -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="queue"><rect class="thing" x="6" y="7" width="28" height="7" rx="2"/><rect class="thing" x="6" y="17" width="28" height="7" rx="2"/><rect class="thing" x="6" y="27" width="28" height="7" rx="2"/></svg><figcaption><b>queue</b> a queue, waiting messages, a list of jobs</figcaption></figure>
+    <!-- loop: a worker, a job that runs again and again -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="loop"><circle class="thing" cx="20" cy="20" r="18"/><path class="ink" d="M28.6 15a9.6 9.6 0 1 0 1 6.5"/><path class="ink" d="M29.8 9.6l-.9 5.8-5.7-1.3"/></svg><figcaption><b>loop</b> a worker, a job that runs again and again</figcaption></figure>
+    <!-- split: a router, a load balancer, something that hands work on -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="split"><circle class="thing" cx="20" cy="20" r="15"/><path class="ink" d="M20 11v7M20 18l-6.5 9M20 18l6.5 9"/></svg><figcaption><b>split</b> a router, a load balancer, something that hands work on</figcaption></figure>
+    <!-- branch: a code host, a repository, a branch -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="branch"><rect class="thing" x="5" y="5" width="30" height="30" rx="6"/><path class="ink" d="M14 13v14M14 21c0-4 12-1 12-8"/><circle class="inkf" cx="14" cy="13" r="2.2"/><circle class="inkf" cx="14" cy="27" r="2.2"/><circle class="inkf" cx="26" cy="13" r="2.2"/></svg><figcaption><b>branch</b> a code host, a repository, a branch</figcaption></figure>
+    <!-- file: a file, a document, a report -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="file"><path class="thing" d="M10 5h13l7 7v23H10z"/><path class="ink" d="M23 5v7h7M15 20h10M15 25h10M15 30h6"/></svg><figcaption><b>file</b> a file, a document, a report</figcaption></figure>
+    <!-- message: a message, an email, an event sent -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="message"><rect class="thing" x="4" y="9" width="32" height="22" rx="3"/><path class="ink" d="M4.5 11l15.5 11 15.5-11"/></svg><figcaption><b>message</b> a message, an email, an event sent</figcaption></figure>
+    <!-- lock: a secret, a key, a permission -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="lock"><rect class="thing" x="9" y="18" width="22" height="17" rx="3"/><path class="ink" d="M13.5 18v-5a6.5 6.5 0 0 1 13 0v5M20 25v4"/></svg><figcaption><b>lock</b> a secret, a key, a permission</figcaption></figure>
+    <!-- calendar: a booking, a date, a schedule -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="calendar"><rect class="thing" x="4" y="7" width="32" height="28" rx="4"/><path class="ink" d="M4 15H36M12 4v6M28 4v6"/><circle class="inkf" cx="13" cy="22" r="1.5"/><circle class="inkf" cx="20" cy="22" r="1.5"/><circle class="inkf" cx="27" cy="22" r="1.5"/><circle class="inkf" cx="13" cy="29" r="1.5"/></svg><figcaption><b>calendar</b> a booking, a date, a schedule</figcaption></figure>
+    <!-- clock: a time, a deadline, a wait -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="clock"><circle class="thing" cx="20" cy="20" r="14"/><path class="ink" d="M20 11v9l6 4"/></svg><figcaption><b>clock</b> a time, a deadline, a wait</figcaption></figure>
+    <!-- stopwatch: a duration, how long a run takes -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="stopwatch"><circle class="thing" cx="20" cy="22" r="13"/><path class="ink" d="M20 9v-4M16.5 5h7M20 22v-8M20 22l5.5 3.5"/></svg><figcaption><b>stopwatch</b> a duration, how long a run takes</figcaption></figure>
+    <!-- hourglass: being set up, in progress -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="hourglass"><path class="ink" d="M12 6h16M12 34h16M14.5 6c0 9 11 10.500 11 14s-11 5-11 14M25.5 6c0 9-11 10.500-11 14s11 5 11 14"/></svg><figcaption><b>hourglass</b> being set up, in progress</figcaption></figure>
+    <!-- bot: a bot or agent that is working -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="bot"><path class="ink" d="M20 12V7"/><circle class="slot on c-ok" cx="20" cy="5" r="2.4"/><rect class="thing" x="7" y="12" width="26" height="20" rx="6"/><circle class="inkf" cx="15" cy="21" r="2"/><circle class="inkf" cx="25" cy="21" r="2"/></svg><figcaption><b>bot</b> a bot or agent that is working</figcaption></figure>
+    <!-- bot-off: a bot or agent that is not acting -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="bot-off"><path class="ink" d="M20 12V7"/><circle class="inkf" cx="20" cy="5" r="2.4"/><rect class="thing" x="7" y="12" width="26" height="20" rx="6"/><path class="ink" d="M12.500 21h5M22.500 21h5"/></svg><figcaption><b>bot-off</b> a bot or agent that is not acting</figcaption></figure>
+    <!-- tray: a pod, a pool, a container with room for a fixed number -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="tray"><path class="ink" d="M1 12v13a5 5 0 0 0 5 5h28a5 5 0 0 0 5-5v-13"/><rect class="slot" x="6" y="12" width="6" height="13" rx="2"/><rect class="slot" x="14" y="12" width="6" height="13" rx="2"/><rect class="slot on c-ok" x="22" y="12" width="6" height="13" rx="2"/><rect class="slot free" x="30" y="12" width="6" height="13" rx="2"/></svg><figcaption><b>tray</b> a pod, a pool, a container with room for a fixed number</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Lines and marks</h2>
+  <div class="sheet">
+    <!-- station: where a route meets a part -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="station"><path class="w route c-go" d="M4 20H36"/><circle class="stn c-go" cx="20" cy="20" r="4"/></svg><figcaption><b>station</b> where a route meets a part</figcaption></figure>
+    <!-- arrowhead: an open head, 6 long, on answers and thin lines -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="arrowhead"><path class="w" d="M6 20H33"/><path class="hd" d="M27.700 17.100L33 20L27.700 22.900"/></svg><figcaption><b>arrowhead</b> an open head, 6 long, on answers and thin lines</figcaption></figure>
+    <!-- answer: something coming back: a dotted line -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="answer"><path class="w back c-no" d="M34 20H8"/><path class="hd c-no" d="M13.300 17.100L8 20L13.300 22.900"/></svg><figcaption><b>answer</b> something coming back: a dotted line</figcaption></figure>
+    <!-- stop: a route that is turned away -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="stop"><path class="w route c-no" d="M20 4V20"/><path class="stop c-no" d="M15 16l10 10M25 16l-10 10"/></svg><figcaption><b>stop</b> a route that is turned away</figcaption></figure>
+    <!-- pin: a numbered mark, set after the words it marks -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="pin"><g class="pin"><circle cx="20" cy="20" r="9"/><text x="20" y="24.600">3</text></g></svg><figcaption><b>pin</b> a numbered mark, set after the words it marks</figcaption></figure>
+    <!-- hot pin: a finding or a problem -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="hot pin"><g class="pin hot"><circle cx="20" cy="20" r="9"/><text x="20" y="24.600">3</text></g></svg><figcaption><b>hot pin</b> a finding or a problem</figcaption></figure>
+    <!-- yes / no / waiting: a small state mark before a name -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="yes / no / waiting"><path class="mk c-ok" d="M3 20l3.200 3.400 5.800-7"/><path class="mk c-no" d="M16.400 16.400l7.200 7.200M23.600 16.400l-7.200 7.200"/><circle class="mk c-wait" cx="33" cy="20" r="3.800"/></svg><figcaption><b>yes / no / waiting</b> a small state mark before a name</figcaption></figure>
+    <!-- break: time or distance left out -->
+    <figure class="part"><svg class="d" viewBox="0 0 40 40" style="--w:40" role="img" aria-label="break"><path class="w" d="M2 20H15M25 20H38"/><path class="w" d="M14 26l6-12M20 26l6-12"/></svg><figcaption><b>break</b> time or distance left out</figcaption></figure>
+  </div>
+</section>
+
+<!-- WORKED DRAWINGS: one unit is one pixel. The figure's --w is the viewBox width. -->
+<section>
+  <h2>Picture: the main way</h2>
+  <h3>A flow in steps</h3>
+  <figure class="exhibit" style="--w:360">
+      <svg class="d" viewBox="0 0 360 302" role="img" aria-label="A send: the app asks the balancer, server A is full and answers 503, the second try lands on server B">
+        <text x="180" y="15" class="n mid">app</text>
+        <rect class="thing" x="160" y="24" width="40" height="30" rx="5"/>
+        <path class="ink" d="M160 33.5H200"/>
+        <circle class="inkf" cx="166.5" cy="28.8" r="1.3"/>
+        <circle class="inkf" cx="171.5" cy="28.8" r="1.3"/>
+        <path class="ink" d="M173.5 40l-3.5 3.5 3.5 3.5M186.5 40l3.5 3.5-3.5 3.5M182.5 38.5l-5 10"/>
+        <circle class="thing" cx="180" cy="140" r="15"/>
+        <path class="ink" d="M180 131v7M180 138l-6.5 9M180 138l6.5 9"/>
+        <text x="204" y="144.5" class="n">Balancer</text>
+        <g data-pod="A">
+        <path class="ink" d="M16 236V263Q16 270 23 270H157Q164 270 164 263V236"/>
+        <text x="16" y="293" class="n">Server A</text>
+        <text x="164" y="293" class="s end">full</text>
+        <rect class="slot" x="25" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="38.3" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="51.6" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="64.9" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="78.2" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="91.5" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="104.8" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="118.1" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="131.4" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="144.7" y="243" width="10" height="18" rx="3"/></g>
+        <g data-pod="B">
+        <path class="ink" d="M196 236V263Q196 270 203 270H337Q344 270 344 263V236"/>
+        <text x="196" y="293" class="n">Server B</text>
+        <text x="344" y="293" class="s end">room for 5</text>
+        <rect class="slot" x="205" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="218.3" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="231.6" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="244.9" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot free" x="271.5" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot free" x="284.8" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot free" x="298.1" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot free" x="311.4" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot free" x="324.7" y="243" width="10" height="18" rx="3"/></g>
+        <g class="st c-no" data-step="1">
+        <path class="w route" d="M175 54L175 125"/>
+        <text x="163" y="94" class="k end">1</text>
+        <text x="151" y="94" class="l end">send</text></g>
+        <g class="st c-no" data-step="2">
+        <path class="w route" d="M172 154L172 178Q172 190 160 190L102 190Q90 190 90 202L90 226"/>
+        <text x="131" y="182" class="k mid">2</text>
+        <path class="stop" d="M85 222l10 10M95 222l-10 10"/></g>
+        <g class="st c-no" data-step="3">
+        <path class="w back" d="M28 230L28 51Q28 39 40 39L153 39"/>
+        <path class="hd" d="M147.73 41.88L153 39L147.73 36.12"/>
+        <text x="40" y="132" class="k">3</text>
+        <text x="52" y="132" class="l">503: full</text></g>
+        <g class="st c-ok" data-step="4">
+        <path class="w route" d="M185 54L185 125"/>
+        <text x="197" y="94" class="k">4</text>
+        <text x="209" y="94" class="l">again</text></g>
+        <g class="st c-ok" data-step="5">
+        <path class="w route" d="M188 154L188 178Q188 190 200 190L251.2 190Q263.2 190 263.2 202L263.2 240"/>
+        <text x="226" y="182" class="k mid">5</text></g>
+        <g class="st c-ok" data-step="6">
+        <rect class="slot on c-ok" x="258.2" y="243" width="10" height="18" rx="3"/>
+        <path class="w back" d="M332 230L332 51Q332 39 320 39L207 39"/>
+        <path class="hd" d="M212.27 36.12L207 39L212.27 41.88"/>
+        <text x="320" y="132" class="k end">6</text>
+        <text x="308" y="132" class="l end">taken</text></g>
+      </svg>
+    <figcaption>Two tries as two routes: red is turned away at the full server, green lands in a free slot. Step groups are <code>g.st[data-step]</code>, so the motion script can play them.</figcaption>
+  </figure>
+
+  <h3>A map of parts</h3>
+  <figure class="exhibit" style="--w:360">
+      <svg class="d" viewBox="0 0 360 578" role="img" aria-label="How PostBox is built: your browser talks to the API, the API to the worker, the worker takes mail from the inbox and starts send jobs in the outbox; nine numbered findings">
+        <g data-beat="2">
+        <path class="w route c-go" d="M44 38L44 92"/></g>
+        <g data-beat="4">
+        <path class="w route c-go" d="M44 124L44 178"/></g>
+        <g data-beat="7">
+        <path class="w route c-go" d="M44 214L44 320"/></g>
+        <g data-beat="1">
+        <rect class="thing" x="22" y="8" width="36" height="28" rx="4"/>
+        <path class="ink" d="M22 16.5H58"/>
+        <circle class="inkf" cx="27.5" cy="12.3" r="1.2"/>
+        <circle class="inkf" cx="32" cy="12.3" r="1.2"/>
+        <rect class="thing" x="49" y="19" width="16" height="26" rx="3.5"/>
+        <path class="ink" d="M55 40.5h4"/>
+        <text x="84" y="31" class="n">Your browser or phone</text></g>
+        <g data-beat="2">
+        <text x="58" y="70" class="s">reads and changes</text>
+        <g class="pin hot">
+        <circle cx="184" cy="65.5" r="9"/>
+        <text x="184" y="70.1">1</text></g></g>
+        <g data-beat="3">
+        <rect class="thing" x="24" y="92" width="40" height="32" rx="5"/>
+        <path class="ink" d="M24 108H64M49 100h8M49 116h8"/>
+        <circle class="inkf" cx="32" cy="100" r="1.5"/>
+        <circle class="inkf" cx="32" cy="116" r="1.5"/>
+        <text x="84" y="105" class="n">API</text>
+        <text x="84" y="123">folders, search, drafts</text>
+        <path class="thing sm" d="M266 97.5v6a5.5 3 0 0 0 11 0v-6a5.5 3 0 0 0 -11 0a5.5 3 0 0 0 11 0"/>
+        <text x="336" y="105" class="s end">400 MB</text></g>
+        <g data-beat="4">
+        <text x="58" y="156" class="s">local socket</text></g>
+        <g data-beat="5">
+        <circle class="thing" cx="44" cy="196" r="18"/>
+        <path class="ink" d="M52.6 191a9.6 9.6 0 1 0 1 6.5"/>
+        <path class="ink" d="M53.8 185.6l-.9 5.8-5.7-1.3"/>
+        <text x="84" y="191" class="n">Worker</text>
+        <text x="84" y="209">a loop, every second:</text>
+        <text x="84" y="227">finds mail that is due,</text>
+        <text x="84" y="245">hands it to a sender</text>
+        <path class="thing sm" d="M258 235.2v9.6a7.5 3.2 0 0 0 15 0v-9.6a7.5 3.2 0 0 0 -15 0a7.5 3.2 0 0 0 15 0"/>
+        <text x="336" y="245" class="s end">1.1 GB</text>
+        <g class="pin hot">
+        <circle cx="244" cy="240.5" r="9"/>
+        <text x="244" y="245.1">6</text></g>
+        <g class="pin hot">
+        <circle cx="278" cy="204.5" r="9"/>
+        <text x="278" y="209.1">2</text></g></g>
+        <g data-beat="6">
+        <rect class="thing" x="304" y="150" width="30" height="30" rx="6"/>
+        <path class="ink" d="M309.5 159h19v12h-19zM310 159.5l9 6.5 9-6.5"/>
+        <text x="319" y="196" class="n mid">Inbox</text>
+        <path class="w" d="M304 165L160 165Q150 165 140 165L84 165Q74 165 67.93 172.95L59.5 184"/>
+        <path class="hd" d="M60.41 178.07L59.5 184L64.98 181.56"/></g>
+        <g data-beat="7">
+        <text x="58" y="272" class="s">starts jobs,</text>
+        <text x="58" y="289" class="s">checks them</text>
+        <g class="pin hot">
+        <circle cx="154" cy="280" r="9"/>
+        <text x="154" y="284.6">3</text></g></g>
+        <g data-beat="8">
+        <rect class="frame" x="16" y="320" width="328" height="154" rx="7"/>
+        <path class="ink" d="M16 343H344"/>
+        <circle class="inkf" cx="27.5" cy="331.5" r="1.6"/>
+        <circle class="inkf" cx="33.5" cy="331.5" r="1.6"/>
+        <circle class="inkf" cx="39.5" cy="331.5" r="1.6"/>
+        <text x="52" y="336.5" class="n">Outbox: the send jobs</text>
+        <circle class="stn c-go" cx="44" cy="320" r="4"/></g>
+        <g data-beat="9">
+        <rect class="pane" x="28" y="354" width="132" height="58" rx="4"/>
+        <circle class="ink" cx="43" cy="367.4" r="2.9"/>
+        <path class="ink" d="M37.4 377.6a5.6 5.4 0 0 1 11.2 0"/>
+        <text x="56" y="376" class="n">Sender</text>
+        <text x="38" y="400" class="s">one per message</text></g>
+        <g data-beat="10">
+        <path class="w" d="M160 383L200 383"/>
+        <path class="hd" d="M194.73 385.88L200 383L194.73 380.12"/>
+        <g class="pin hot">
+        <circle cx="180" cy="366" r="9"/>
+        <text x="180" y="370.6">4</text></g>
+        <rect class="pane" x="200" y="354" width="132" height="58" rx="4"/>
+        <circle class="ink" cx="215" cy="367.4" r="2.9"/>
+        <path class="ink" d="M209.4 377.6a5.6 5.4 0 0 1 11.2 0"/>
+        <circle class="ink" cx="229" cy="367.4" r="2.9"/>
+        <path class="ink" d="M223.4 377.6a5.6 5.4 0 0 1 11.2 0"/>
+        <circle class="ink" cx="243" cy="367.4" r="2.9"/>
+        <path class="ink" d="M237.4 377.6a5.6 5.4 0 0 1 11.2 0"/>
+        <text x="256" y="376" class="n">Checks</text>
+        <text x="210" y="400" class="s">spam, size, address</text>
+        <g class="pin hot">
+        <circle cx="332" cy="354" r="9"/>
+        <text x="332" y="358.6">8</text></g></g>
+        <g data-beat="11">
+        <path class="thing sm" d="M30 424h8l4 4v14H30z"/>
+        <path class="ink" d="M38 424v4h4M33 433h6M33 437h6"/>
+        <text x="54" y="436">each job has its own log</text>
+        <text x="54" y="454" class="s">one growing file per job</text>
+        <g class="pin hot">
+        <circle cx="294" cy="431.5" r="9"/>
+        <text x="294" y="436.1">5</text></g></g>
+        <g data-beat="12">
+        <rect class="thing sm" x="24" y="494" width="8" height="11" rx="1.6"/>
+        <rect class="thing sm" x="35" y="494" width="8" height="11" rx="1.6"/>
+        <rect class="thing sm" x="46" y="494" width="8" height="11" rx="1.6"/>
+        <rect class="thing sm" x="57" y="494" width="8" height="11" rx="1.6"/>
+        <rect class="thing sm" x="68" y="494" width="8" height="11" rx="1.6"/>
+        <text x="92" y="504" class="n">The code</text>
+        <text x="92" y="522" class="s">5 files: 12,400 lines</text>
+        <g class="pin hot">
+        <circle cx="170" cy="499.5" r="9"/>
+        <text x="170" y="504.1">7</text></g></g>
+        <g data-beat="13">
+        <circle class="thing" cx="44" cy="552" r="12"/>
+        <path class="ink" d="M44 538.5v-3M41 535.5h6M44 552v-7M44 552l5 3"/>
+        <text x="92" y="550" class="n">Each release</text>
+        <text x="92" y="568" class="s">a 20-minute check</text>
+        <g class="pin hot">
+        <circle cx="190" cy="545.5" r="9"/>
+        <text x="190" y="550.1">9</text></g></g>
+      </svg>
+    <figcaption>One route through the parts a request passes. Red pins sit after the words they mark. The group is drawn as a window because the outbox is one on screen.</figcaption>
+  </figure>
+
+  <h3>A timeline</h3>
+  <figure class="exhibit" style="--w:1000">
+    <div class="swipe">
+      <svg class="d" viewBox="0 0 1000 228" role="img" aria-label="Timeline of an out-of-office reply: being set up for about a minute, too early before the first day, then the bot answers by itself until the last day, then too late; your own Reply button works the whole time">
+        <text x="10" y="100" class="n">When a mail</text>
+        <text x="10" y="117" class="n">arrives</text>
+        <path class="road dots" data-zone="0" d="M140 104H260"/>
+        <path class="road c-no" data-zone="1" d="M260 104H510"/>
+        <path class="road main c-ok" data-zone="2" d="M510 104H840"/>
+        <g data-zone="3">
+        <path class="road c-no" d="M840 104H978"/>
+        <path class="hd strong c-no" d="M974 98l7 6-7 6"/></g>
+        <g class="zone" data-zone="0">
+        <path class="ink" d="M143 46h12M143 68h12M145 46c0 7 8 8 8 11s-8 4-8 11M153 46c0 7-8 8-8 11s8 4 8 11"/>
+        <text x="166" y="62" class="n">being set up</text>
+        <text x="166" y="79" class="s">≈ 1 min</text></g>
+        <g class="zone" data-zone="1">
+        <path class="ink" d="M283 52V48"/>
+        <circle class="inkf" cx="283" cy="46.6" r="2"/>
+        <rect class="thing" x="272" y="52" width="22" height="16" rx="5"/>
+        <path class="ink" d="M277 59h4M285 59h4"/>
+        <text x="304" y="62" class="n">too early</text>
+        <text x="304" y="79" class="s">no reply before day 1</text>
+        <text x="296" y="49" class="k c-mute">z</text>
+        <text x="302" y="43" class="k c-mute">z</text></g>
+        <g class="zone" data-zone="2">
+        <path class="ink" d="M533 52V48"/>
+        <circle class="slot on c-ok" cx="533" cy="46.6" r="2"/>
+        <rect class="thing" x="522" y="52" width="22" height="16" rx="5"/>
+        <circle class="inkf" cx="529" cy="59" r="1.7"/>
+        <circle class="inkf" cx="537" cy="59" r="1.7"/>
+        <text x="554" y="62" class="n">bot answers by itself</text>
+        <text x="554" y="79" class="s">sent within a minute</text></g>
+        <g class="zone" data-zone="3">
+        <path class="ink" d="M863 52V48"/>
+        <circle class="inkf" cx="863" cy="46.6" r="2"/>
+        <rect class="thing" x="852" y="52" width="22" height="16" rx="5"/>
+        <path class="ink" d="M857 59h4M865 59h4"/>
+        <text x="884" y="62" class="n">too late</text>
+        <text x="884" y="79" class="s">after the last day</text>
+        <text x="876" y="49" class="k c-mute">z</text>
+        <text x="882" y="43" class="k c-mute">z</text></g>
+        <circle class="stn" cx="140" cy="104" r="5.5"/>
+        <text x="140" y="131" class="n mid">switched on</text>
+        <text x="140" y="148" class="s mid">or dates changed</text>
+        <circle class="stn" cx="260" cy="104" r="5.5"/>
+        <text x="260" y="131" class="n mid">ready</text>
+        <circle class="stn" cx="510" cy="104" r="5.5"/>
+        <text x="510" y="131" class="n mid">first day</text>
+        <circle class="stn" cx="840" cy="104" r="5.5"/>
+        <text x="840" y="131" class="n mid">last day</text>
+        <text x="385" y="131" class="s mid">days to weeks</text>
+        <rect class="gap" x="377" y="99" width="16" height="10"/>
+        <path class="ink" d="M376 110l5-12M389 110l5-12"/>
+        <text x="10" y="194" class="n">Your</text>
+        <text x="10" y="211" class="n">Reply button</text>
+        <g class="joinbtn">
+        <rect class="btn" x="140" y="181" width="60" height="30" rx="8"/>
+        <text x="170" y="201" class="n mid onbtn">Reply</text></g>
+        <g class="c-go">
+        <path class="w strong" d="M208 196L986 196"/>
+        <path class="hd" d="M979.86 199.36L986 196L979.86 192.64"/></g>
+        <text x="222" y="186" class="n">works any time</text>
+        <text x="222" y="216" class="s">while the mail is kept</text>
+      </svg>
+    </div>
+    <figcaption>The road is coloured by what happens on each stretch. Stations carry the moments. A wide drawing: on a phone it slides in its own box.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Fine line: when the parts have no shape</h2>
+  <p>The same flow and map with <code>class="d line"</code>: pen strokes, nothing filled, one colour for the path that matters.</p>
+  <h3>A flow in steps</h3>
+  <figure class="exhibit" style="--w:360">
+      <svg class="d line" viewBox="0 0 360 296" role="img" aria-label="A send: the app asks the balancer, server A is full and answers 503, the second try lands on server B">
+        <rect class="box" x="132" y="10" width="96" height="32" rx="3"/>
+        <text x="180" y="31" class="n mid">app</text>
+        <rect class="box" x="140" y="112" width="80" height="30" rx="15"/>
+        <text x="180" y="132" class="n mid">Balancer</text>
+        <rect class="box" x="20" y="214" width="142" height="66" rx="3"/>
+        <text x="32" y="236" class="n">Server A</text>
+        <text x="150" y="236" class="s end">full</text>
+        <rect class="box" x="198" y="214" width="142" height="66" rx="3"/>
+        <text x="210" y="236" class="n">Server B</text>
+        <text x="328" y="236" class="s end">5 free</text>
+        <rect class="slot" x="32.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot" x="44.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot" x="56.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot" x="68.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot" x="80.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot" x="92.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot" x="104.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot" x="116.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot" x="128.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot" x="140.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot" x="210.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot" x="222.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot" x="234.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot" x="246.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot free" x="270.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot free" x="282.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot free" x="294.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot free" x="306.5" y="250" width="9" height="13" rx="1.5"/>
+        <rect class="slot free" x="318.5" y="250" width="9" height="13" rx="1.5"/>
+        <g class="st" data-step="1">
+        <path class="w" d="M167 42L167 112"/>
+        <path class="hd" d="M164.36 107.17L167 112L169.64 107.17"/>
+        <g class="pin">
+        <circle cx="167" cy="77" r="9"/>
+        <text x="167" y="81.6">1</text></g>
+        <text x="153" y="81.5" class="l end">send</text></g>
+        <g class="st" data-step="2">
+        <path class="w" d="M166 142L166 172Q166 178 160 178L97 178Q91 178 91 184L91 214"/>
+        <path class="hd" d="M88.36 209.17L91 214L93.64 209.17"/>
+        <g class="pin">
+        <circle cx="128" cy="178" r="9"/>
+        <text x="128" y="182.6">2</text></g>
+        <text x="128" y="164" class="l mid">to A</text></g>
+        <g class="st" data-step="3">
+        <path class="w back" d="M36 214L36 32Q36 26 42 26L132 26"/>
+        <path class="hd" d="M127.17 28.64L132 26L127.17 23.36"/>
+        <g class="pin">
+        <circle cx="36" cy="120" r="9"/>
+        <text x="36" y="124.6">3</text></g>
+        <text x="49" y="124.5" class="l">503: full</text></g>
+        <g class="st c-go" data-step="4">
+        <path class="w" d="M193 42L193 112"/>
+        <path class="hd" d="M190.36 107.17L193 112L195.64 107.17"/>
+        <g class="pin">
+        <circle cx="193" cy="77" r="9"/>
+        <text x="193" y="81.6">4</text></g>
+        <text x="207" y="81.5" class="l">again</text></g>
+        <g class="st c-go" data-step="5">
+        <path class="w" d="M194 142L194 172Q194 178 200 178L263 178Q269 178 269 184L269 214"/>
+        <path class="hd" d="M266.36 209.17L269 214L271.64 209.17"/>
+        <g class="pin">
+        <circle cx="232" cy="178" r="9"/>
+        <text x="232" y="182.6">5</text></g>
+        <text x="232" y="164" class="l mid">to B</text></g>
+        <g class="st c-go" data-step="6">
+        <path class="w back" d="M324 214L324 32Q324 26 318 26L228 26"/>
+        <path class="hd" d="M232.83 23.36L228 26L232.83 28.64"/>
+        <g class="pin">
+        <circle cx="324" cy="120" r="9"/>
+        <text x="324" y="124.6">6</text></g>
+        <text x="310" y="124.5" class="l end">taken</text>
+        <rect class="slot on c-go" x="258.5" y="250" width="9" height="13" rx="1.5"/></g>
+      </svg>
+    <figcaption>Outlined boxes, open arrowheads, dotted answers. The second try is the accent.</figcaption>
+  </figure>
+
+  <h3>A map of parts</h3>
+  <figure class="exhibit" style="--w:360">
+      <svg class="d line" viewBox="0 0 360 520" role="img" aria-label="How PostBox is built: your browser talks to the API, the API to the worker, the worker takes mail from the inbox and starts send jobs in the outbox; nine numbered findings">
+        <rect class="box" x="60" y="10" width="240" height="30" rx="3"/>
+        <text x="180" y="30" class="n mid">Your browser or phone</text>
+        <path class="w" d="M180 40L180 78"/>
+        <path class="hd" d="M177.36 73.17L180 78L182.64 73.17"/>
+        <text x="193" y="63.5" class="s">reads and changes</text>
+        <g class="pin hot">
+        <circle cx="163" cy="59" r="9"/>
+        <text x="163" y="63.6">1</text></g>
+        <rect class="box" x="24" y="78" width="312" height="52" rx="3"/>
+        <text x="38" y="100" class="n">API</text>
+        <text x="38" y="119">folders, search, drafts</text>
+        <path class="ink sm" d="M262 92.5v6a5.5 3 0 0 0 11 0v-6a5.5 3 0 0 0 -11 0a5.5 3 0 0 0 11 0"/>
+        <text x="322" y="100" class="s end">400 MB</text>
+        <path class="w" d="M180 130L180 168"/>
+        <path class="hd" d="M177.36 163.17L180 168L182.64 163.17"/>
+        <text x="193" y="153.5" class="s">local socket</text>
+        <rect class="box" x="24" y="168" width="312" height="70" rx="3"/>
+        <text x="38" y="190" class="n">Worker</text>
+        <text x="38" y="209">a loop, every second:</text>
+        <text x="38" y="227">sends mail that is due</text>
+        <path class="ink sm" d="M256 182.5v6a5.5 3 0 0 0 11 0v-6a5.5 3 0 0 0 -11 0a5.5 3 0 0 0 11 0"/>
+        <text x="318" y="190" class="s end">1.1 GB</text>
+        <g class="pin hot">
+        <circle cx="336" cy="186" r="9"/>
+        <text x="336" y="190.6">6</text></g>
+        <g class="pin hot">
+        <circle cx="232" cy="204.5" r="9"/>
+        <text x="232" y="209.1">2</text></g>
+        <rect class="box" x="236" y="264" width="100" height="30" rx="3"/>
+        <text x="286" y="284" class="n mid">Inbox</text>
+        <path class="w" d="M286 264L286 238"/>
+        <path class="hd" d="M288.64 242.83L286 238L283.36 242.83"/>
+        <path class="w" d="M64 238L64 322"/>
+        <path class="hd" d="M61.36 317.17L64 322L66.64 317.17"/>
+        <text x="77" y="275" class="s">starts jobs,</text>
+        <text x="77" y="292" class="s">checks them</text>
+        <g class="pin hot">
+        <circle cx="46" cy="279" r="9"/>
+        <text x="46" y="283.6">3</text></g>
+        <path class="w" d="M30 326H24V446H30"/>
+        <text x="38" y="340" class="n">Outbox: the send jobs</text>
+        <rect class="box" x="38" y="352" width="130" height="46" rx="3"/>
+        <text x="103" y="371" class="n mid">Sender</text>
+        <text x="103" y="389" class="s mid">one per message</text>
+        <rect class="box" x="206" y="352" width="130" height="46" rx="3"/>
+        <text x="271" y="371" class="n mid">Checks</text>
+        <text x="271" y="389" class="s mid">spam, size, address</text>
+        <path class="w" d="M168 375L206 375"/>
+        <path class="hd" d="M201.17 377.64L206 375L201.17 372.36"/>
+        <g class="pin hot">
+        <circle cx="187" cy="358" r="9"/>
+        <text x="187" y="362.6">4</text></g>
+        <g class="pin hot">
+        <circle cx="336" cy="352" r="9"/>
+        <text x="336" y="356.6">8</text></g>
+        <text x="38" y="422">each job has its own log</text>
+        <text x="38" y="440" class="s">one growing file per job</text>
+        <g class="pin hot">
+        <circle cx="276" cy="417.5" r="9"/>
+        <text x="276" y="422.1">5</text></g>
+        <rect class="box" x="24" y="464" width="148" height="46" rx="3"/>
+        <text x="38" y="483" class="n">The code</text>
+        <text x="38" y="501" class="s">5 files: 12,400 lines</text>
+        <g class="pin hot">
+        <circle cx="172" cy="464" r="9"/>
+        <text x="172" y="468.6">7</text></g>
+        <rect class="box" x="188" y="464" width="148" height="46" rx="3"/>
+        <text x="202" y="483" class="n">Each release</text>
+        <text x="202" y="501" class="s">a 20-minute check</text>
+        <g class="pin hot">
+        <circle cx="336" cy="464" r="9"/>
+        <text x="336" y="468.6">9</text></g>
+      </svg>
+    <figcaption>A group is a bracket, not a box around boxes.</figcaption>
+  </figure>
+
+</section>
+
+</main>
+</body>
+</html>

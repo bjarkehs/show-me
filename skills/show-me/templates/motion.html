@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TITLE: name the subject in 2–5 words. -->
+<title>Motion exhibits</title>
+<style>
+  /* ===== Exhibit CSS: on a page that is not a DECIDE page, copy from here to "end exhibit CSS".
+     decide.html already has these tokens and its own figure.exhibit. ===== */
+  :root{
+    --paper:#fbfbf9;--ink:#1b1d22;--mute:#656a73;--rule:#d8dad6;--panel:#ffffff;--sunk:#f0f1ee;
+    --decide:#1f4e9c;--decide-soft:#e6edf9;--proposed:#237a4f;--defaulted:#8a5a00;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --paper:#14161b;--ink:#e8e7e2;--mute:#9b9ea6;--rule:#2d3038;--panel:#1b1e25;--sunk:#22252d;
+    --decide:#9db6f0;--decide-soft:#1d2a44;--proposed:#7fd0a0;--defaulted:#e6b652;
+  }}
+  /* One unit is one pixel: a drawing is never shown wider than it was drawn. The figure names
+     that width, <figure class="exhibit" style="--w:640"> for a viewBox 640 units wide.
+     Without --w, 480px. */
+  figure.exhibit{margin:0;max-width:calc(var(--w,480) * 1px)}
+  figure.exhibit>*:first-child{border:1px solid var(--rule);border-radius:8px;background:var(--panel);padding:12px 14px}
+  /* A drawing needs no frame of its own: it sits on the page. Text exhibits and mock-ups keep the panel. */
+  figure.exhibit>svg.d:first-child,figure.exhibit>.swipe:first-child,figure.exhibit>.mx:first-child{border:0;border-radius:0;background:none;padding:0}
+  figure.exhibit figcaption{margin:6px 0 0;font-size:13.5px;color:var(--mute)}
+  /* ===== end exhibit CSS ===== */
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main,header{max-width:44rem;margin:0 auto;padding:0 16px}
+  header{padding-top:40px}
+  h1{font-size:28px;line-height:1.15;margin:0 0 10px}
+  .lede{margin:0 0 12px;color:var(--mute);font-size:15px}
+  section{padding:22px 0 20px;border-top:1px solid var(--rule)}
+  section>h2{margin:0 0 12px;font-size:18px;line-height:1.3}
+  code{font-family:var(--mono);font-size:.9em;background:var(--sunk);padding:.05em .3em;border-radius:3px}
+
+  /* ===== Drawing CSS: copy from here to "end drawing CSS". It uses the exhibit colour tokens
+     (--ink --mute --paper --panel --sunk --decide --proposed --defaulted). references/drawing.md has the rules. ===== */
+  :root{--gone:#b4232c;--hair:#c3c6c1}
+  @media (prefers-color-scheme:dark){:root{--gone:#ff8a8f;--hair:#474c57}}
+  /* One unit is one pixel. Set --w to the viewBox width; the drawing is never shown bigger than that. */
+  svg.d{display:block;width:100%;height:auto;max-width:calc(var(--w,480) * 1px);overflow:visible;color:var(--ink);--bg:var(--paper);
+    font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif}
+  /* Words: a name (.n), a note (.s), a plain label. Two sizes, never bigger, never coloured. */
+  svg.d text{fill:var(--ink);font-size:13px}
+  svg.d .n{font-size:14px;font-weight:600}
+  svg.d .s{fill:var(--mute)}
+  svg.d .mid{text-anchor:middle}
+  svg.d .end{text-anchor:end}
+  /* Colour is a role. Put it on a line, a mark or a group; lines, marks and numerals take it, words do not. */
+  svg.d .c-go{color:var(--decide)}      /* the path this drawing is about */
+  svg.d .c-ok{color:var(--proposed)}    /* works, lands, allowed */
+  svg.d .c-no{color:var(--gone)}        /* refused, stops, removed */
+  svg.d .c-wait{color:var(--defaulted)} /* waiting, not yet */
+  svg.d .c-mute{color:var(--mute)}      /* asides */
+  /* Pictures: a thing is a soft body with ink lines on it. */
+  svg.d .thing{fill:var(--sunk);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+  svg.d .ink{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  svg.d .inkf{fill:var(--ink)}
+  svg.d .sm{stroke-width:1.2}
+  svg.d .frame{fill:none;stroke:var(--ink);stroke-width:1.5}
+  svg.d .pane{fill:var(--sunk)}
+  /* Lines: a connector, the one route that matters, an answer coming back, a hair line for axes. */
+  svg.d .w{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  svg.d .w.route{stroke-width:2.5}
+  svg.d .w.strong{stroke-width:2}
+  svg.d .w.back{stroke-dasharray:.1 4.5}
+  svg.d .w.hair{stroke:var(--hair);stroke-width:1}
+  svg.d .hd{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  svg.d .hd.strong{stroke-width:2.5}
+  svg.d .road{fill:none;stroke:currentColor;stroke-width:4}
+  svg.d .road.main{stroke-width:6}
+  svg.d .road.dots{stroke:var(--hair);stroke-dasharray:2 5}
+  /* Marks: where a route meets a part, where it stops, small state marks, a slot that is taken or free. */
+  svg.d .stn{fill:var(--bg);stroke:currentColor;stroke-width:2}
+  svg.d .stop{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+  svg.d .mk{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  svg.d .slot{fill:var(--ink);opacity:.8}
+  svg.d .slot.free{fill:none;stroke:var(--hair);stroke-width:1.2;opacity:1}
+  svg.d .slot.on{fill:currentColor;opacity:1}
+  svg.d .wash{fill:currentColor;opacity:.1}
+  svg.d .gap{fill:var(--bg)}
+  /* Numbers: a step numeral beside its route (.k), a numbered pin, a red pin for a finding. */
+  svg.d .k{font-size:13px;font-weight:700;fill:currentColor}
+  svg.d .pin circle{fill:var(--ink);stroke:var(--bg);stroke-width:2}
+  svg.d .pin text{font-size:13px;font-weight:700;text-anchor:middle;fill:var(--bg)}
+  svg.d .pin.hot circle{fill:var(--gone)}
+  svg.d .btn{fill:var(--decide)}
+  svg.d .onbtn{fill:var(--bg)}
+  /* Fine line, for parts with no shape of their own: <svg class="d line">. Pen strokes, nothing filled. */
+  svg.d.line .box{fill:none;stroke:var(--ink);stroke-width:1}
+  svg.d.line .w,svg.d.line .hd{stroke-width:1}
+  svg.d.line .w.strong{stroke-width:2}
+  svg.d.line .w.back{stroke-dasharray:.1 3.6}
+  svg.d.line .pin circle{fill:var(--bg);stroke:currentColor;stroke-width:1}
+  svg.d.line .pin text{font-weight:600;fill:currentColor}
+  svg.d.line .pin.hot{color:var(--gone)}
+  svg.d.line .pin.hot circle{fill:var(--bg)}
+  svg.d.line .slot{opacity:1}
+  svg.d.line .slot.free{stroke:var(--mute);stroke-width:1}
+  /* ===== end drawing CSS ===== */
+
+  /* ===== Motion CSS: copy from here to "end motion CSS". ===== */
+  .mx{--gone:#b4232c;--label:13.5px;--bg:var(--paper);max-width:calc(var(--w,480) * 1px);color:var(--ink)}
+  @media (prefers-color-scheme:dark){.mx{--gone:#ff8a8f}}
+  /* Scoped, so the host page's own button styles neither reach in nor get overridden. */
+  .mx button{min-height:44px;font:inherit;font-size:14px;padding:0 14px;border-radius:7px;cursor:pointer;border:1px solid var(--rule);background:var(--panel);color:var(--ink)}
+  .mx button:hover{background:var(--sunk);color:var(--ink)}
+  .mx button:disabled,.mx button:disabled:hover{opacity:.55;cursor:default;background:var(--panel)}
+  .mx button:focus-visible{outline:2px solid var(--decide);outline-offset:2px}
+  .mx svg{display:block;width:100%;height:auto;overflow:visible}
+  .mx text{fill:var(--ink)}
+  .mx .actor rect,.mx .box rect,.mx .node rect{fill:var(--bg);stroke:var(--ink);stroke-width:1}
+  .mx .actor text,.mx .box text,.mx .node text{font-size:var(--label);text-anchor:middle;font-weight:600}
+  .mx .life{stroke:var(--mute);stroke-width:1;stroke-dasharray:.1 4;stroke-linecap:round}
+  .mx path.wire,.mx path.stub,.mx path.hd{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .mx path.dash,.mx path.stub{stroke-dasharray:.1 4.5}
+  .mx polygon{fill:currentColor}
+  .mx .st,.mx .e{color:var(--ink);transition:opacity .3s,color .3s}
+  .mx .st text,.mx .e text{fill:currentColor;font-size:var(--label)}
+  /* Labels that sit on a wire stay readable where the wire crosses them. --bg is the colour
+     behind the drawing: the page, unless the exhibit sits on a panel (then set --bg on it). */
+  .mx text.on-wire{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+  .mx .dot{fill:var(--decide)}
+  .mx .off{opacity:0}
+  .mx .ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+  .mx .ctl.top{margin:0 0 10px}
+  .mx .ctl>button{padding:0 12px;min-width:44px}
+  .mx .ctl>button[aria-label]{font-size:20px;line-height:1}
+  .mx .count{font-size:13.5px;color:var(--mute);margin-left:auto}
+  .mx .say{margin:8px 0 0;font-size:13.5px;color:var(--mute)}
+  .mx code{font-size:max(13px,.9em)}
+  .mx .seg{display:inline-flex;flex-wrap:wrap;gap:3px;padding:3px;border-radius:9px;background:var(--sunk)}
+  .mx .seg button{border:0;background:transparent;padding:0 10px;font-size:14px;min-height:40px}
+  .mx .seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--rule);font-weight:650}
+  /* Stepper: at rest every step is drawn; while stepping, later steps fade and earlier ones grey. */
+  .mx .st.next{opacity:.18}
+  .mx .st.past{color:var(--mute)}
+  .mx .st.now{color:var(--decide)}
+  .mx .st.now path.wire,.mx .st.now path.hd{stroke-width:2.5}
+  .mx ol.steps{margin:10px 0 0;padding:0;list-style:none;counter-reset:s;font-size:14px;line-height:1.4}
+  .mx ol.steps li{counter-increment:s;display:grid;grid-template-columns:1.5em 1fr;padding:3px 6px;border-radius:6px;transition:background .3s,opacity .3s}
+  .mx ol.steps li::before{content:counter(s);color:var(--mute);font-variant-numeric:tabular-nums}
+  .mx ol.steps li.now{background:var(--decide-soft)}
+  .mx ol.steps li.next{opacity:.4}
+  /* Views: one drawing, repainted. data-in says which view an edge lives in. */
+  .mx.views[data-view=before] [data-in=after],.mx.views[data-view=after] [data-in=before]{opacity:0}
+  .mx.views[data-view=after] [data-in=after]{color:var(--decide)}
+  .mx.views[data-view=after] [data-changed],.mx.views[data-view=diff] [data-changed]{color:var(--defaulted)}
+  .mx.views[data-view=after] [data-changed] :is(path.wire,path.w),.mx.views[data-view=diff] [data-changed] :is(path.wire,path.w),
+  .mx.views[data-view=diff] [data-in=before] :is(path.wire,path.w){stroke-dasharray:.1 4.5}
+  .mx.views[data-view=diff] [data-in=after]{color:var(--proposed)}
+  .mx.views[data-view=diff] [data-in=before]{color:var(--gone)}
+  .mx.views[data-view=diff] [data-in=both]:not([data-changed]){color:var(--mute)}
+  /* States: one lit node, one token. */
+  .mx.states .node rect{transition:fill .3s,stroke .3s}
+  .mx.states .node.on rect{fill:var(--decide-soft);stroke:var(--decide);stroke-width:1.5}
+  .mx.states .e{color:var(--mute)}
+  /* Its viewBox is 320 wide, so labels need 14px to stay at least 13px on a 360px phone. */
+  .mx.states{--label:14px}
+  .mx.states .e.now{color:var(--decide)}
+  .mx.states .e.now :is(path.wire,path.w:not(.hair)),.mx.states .e.now path.hd{stroke-width:2.5}
+  .mx .token{fill:var(--decide);stroke:var(--bg);stroke-width:2;transition:transform .55s cubic-bezier(.5,0,.3,1)}
+  .mx .note{display:block;min-height:1.3em;font-size:13px;color:var(--defaulted)}
+  /* The controls of a stepper, a map that builds and a marker to drive: a bar that rides at the top of
+     the screen while its drawing is in view. top is its own gap only: the page server moves anything
+     pinned to the top down by its header. */
+  .mx .dock{position:sticky;top:8px;z-index:5;margin:0 0 14px;padding:6px 8px 9px 6px;border-radius:14px;
+    background:color-mix(in srgb,var(--paper) 84%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 0 0 1px var(--rule)}
+  .mx .dock .row{display:flex;align-items:center;gap:10px}
+  .mx .dock .grow{flex:1}
+  .mx .dock button{min-width:44px;border-radius:10px}
+  .mx .dock button[aria-label]{font-size:19px;line-height:1;padding:0}
+  .mx .dock .more button:last-child{font-size:14px;padding:0 12px}
+  .mx .dock .pp,.mx .dock .pp:hover{flex:none;border-radius:50%;border-color:var(--decide);background:var(--decide);color:var(--paper);font-size:15px}
+  .mx .dock .cap{margin:7px 6px 0;min-height:2.8em;font-size:14.5px;line-height:1.4;color:var(--mute)}
+  .mx .dock .cap b{color:var(--ink);font-weight:600}
+  .mx .dock .more{display:flex;gap:6px;transition:opacity .2s}
+  /* While it plays the step buttons step back: dim until the mouse is over the exhibit; on a phone, shown when paused. */
+  @media (hover:hover){.mx.playing:not(:hover):not(:focus-within) .dock .more{opacity:.3}}
+  @media (hover:none){.mx.playing .dock .more{display:none}}
+  .mx .dock input[type=range]{flex:1;min-width:60px;height:28px;margin:0 4px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;--p:0%}
+  .mx .dock input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(to right,var(--decide) var(--p),var(--rule) var(--p))}
+  .mx .dock input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:var(--rule)}
+  .mx .dock input[type=range]::-moz-range-progress{height:3px;border-radius:2px;background:var(--decide)}
+  .mx .dock input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5.5px;border-radius:50%;background:var(--decide);border:2px solid var(--paper)}
+  .mx .dock input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--decide);border:2px solid var(--paper)}
+  /* What exists only while an exhibit plays: the traveller, and the ring where it lands. */
+  .mx .fx{opacity:0;pointer-events:none}
+  .mx .tok circle{fill:currentColor;stroke:var(--bg);stroke-width:2}
+  .mx .ring{fill:none;stroke:currentColor;stroke-width:2}
+  .mx.stepper svg,.mx.builds svg{cursor:pointer}
+  /* In a drawing from the drawing sheet, words keep their own sizes and never take a step's or an edge's colour. */
+  .mx svg.d :is(.st,.e) text{fill:var(--ink);font-size:13px}
+  .mx svg.d :is(.st,.e) text.n{font-size:14px}
+  .mx svg.d :is(.st,.e) text.s{fill:var(--mute)}
+  .mx svg.d :is(.st,.e) text.k{fill:currentColor}
+  .mx svg.d :is(.st,.e) .pin text{fill:var(--bg)}
+  .mx svg.d.line :is(.st,.e) .pin text{fill:currentColor}
+  /* Drive: the marker the reader drags; the stretches it is not in step back. */
+  .mx .marker{cursor:grab;touch-action:none}
+  .mx .marker.held{cursor:grabbing}
+  .mx .marker:focus-visible{outline:2px solid var(--decide);outline-offset:6px}
+  .mx .marker .tag{fill:var(--decide)}
+  .mx .marker .tagt{fill:var(--bg);font-size:13px;font-weight:600;text-anchor:middle}
+  .mx .marker .knob{fill:var(--bg);stroke:var(--decide);stroke-width:3}
+  .mx .marker .hit{fill:transparent}
+  .mx.drive svg>[data-zone]{transition:opacity .25s}
+  .mx.drive svg[data-zone]>:where([data-zone]){opacity:.28}
+  .mx.drive svg[data-zone="0"]>[data-zone="0"],.mx.drive svg[data-zone="1"]>[data-zone="1"],.mx.drive svg[data-zone="2"]>[data-zone="2"],
+  .mx.drive svg[data-zone="3"]>[data-zone="3"],.mx.drive svg[data-zone="4"]>[data-zone="4"],.mx.drive svg[data-zone="5"]>[data-zone="5"]{opacity:1}
+  /* A wide drawing on a phone, your pick per drawing. Either it keeps its size and slides
+     sideways in its own box: <div class="swipe"> around the svg. Or the phone gets an upright
+     drawing of its own: mark the two exhibits wide-only and phone-only. */
+  .swipe{overflow-x:auto;overscroll-behavior-x:contain}
+  .swipe>svg,.swipe>img{display:block;width:100%;height:auto;min-width:calc(var(--w,480) * 1px)}
+  .swipe:focus-visible{outline:2px solid var(--decide);outline-offset:2px}
+  .swipe-note{margin:6px 0 0;font-size:13.5px;color:var(--mute)}
+  @media (max-width:699px){.wide-only{display:none!important}}
+  @media (min-width:700px){.phone-only{display:none!important}}
+  /* Reduce Motion: steps and states still switch; nothing glides or travels. */
+  @media (prefers-reduced-motion:reduce){.mx,.mx *{transition:none!important;animation:none!important}}
+  /* ===== end motion CSS ===== */
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Motion exhibits</h1>
+  <p class="lede">The five moving exhibits: a flow, a map, a what-if, a before and after, a state change. <code>references/motion.md</code> says what to copy.</p>
+</header>
+
+<main>
+
+<!-- STEPPER: a flow. One traveller goes step by step, and each part reacts when it arrives.
+     Each step is a <g class="st" data-step="N">: its line first (class "w route", or "w back" for an answer),
+     then its words. The colour role on the step (c-go, c-ok, c-no) is the traveller's colour.
+     data-land on a mark in a step: it pops when the traveller arrives. data-shake="A" on a step: the part
+     marked data-part="A" shakes its head then. The ol.steps carries one line per step.
+     The script adds the controls bar and plays the exhibit once when the reader reaches it. -->
+<section>
+  <h2>A flow: one traveller, step by step</h2>
+  <figure class="exhibit" style="--w:360">
+    <div class="mx stepper" data-rest="All 6 steps: one send, from the app to a free slot.">
+      <svg class="d" viewBox="0 0 360 302" role="img" aria-label="A send: the app asks the balancer, server A is full and answers 503, the second try lands on server B">
+        <text x="180" y="15" class="n mid">app</text>
+        <rect class="thing" x="160" y="24" width="40" height="30" rx="5"/>
+        <path class="ink" d="M160 33.5H200"/>
+        <circle class="inkf" cx="166.5" cy="28.8" r="1.3"/>
+        <circle class="inkf" cx="171.5" cy="28.8" r="1.3"/>
+        <path class="ink" d="M173.5 40l-3.5 3.5 3.5 3.5M186.5 40l3.5 3.5-3.5 3.5M182.5 38.5l-5 10"/>
+        <circle class="thing" cx="180" cy="140" r="15"/>
+        <path class="ink" d="M180 131v7M180 138l-6.5 9M180 138l6.5 9"/>
+        <text x="204" y="144.5" class="n">Balancer</text>
+        <g data-part="A">
+        <path class="ink" d="M16 236V263Q16 270 23 270H157Q164 270 164 263V236"/>
+        <text x="16" y="293" class="n">Server A</text>
+        <text x="164" y="293" class="s end">full</text>
+        <rect class="slot" x="25" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="38.3" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="51.6" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="64.9" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="78.2" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="91.5" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="104.8" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="118.1" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="131.4" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="144.7" y="243" width="10" height="18" rx="3"/></g>
+        <g data-part="B">
+        <path class="ink" d="M196 236V263Q196 270 203 270H337Q344 270 344 263V236"/>
+        <text x="196" y="293" class="n">Server B</text>
+        <text x="344" y="293" class="s end">room for 5</text>
+        <rect class="slot" x="205" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="218.3" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="231.6" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot" x="244.9" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot free" x="271.5" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot free" x="284.8" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot free" x="298.1" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot free" x="311.4" y="243" width="10" height="18" rx="3"/>
+        <rect class="slot free" x="324.7" y="243" width="10" height="18" rx="3"/></g>
+        <g class="st c-no" data-step="1">
+        <path class="w route" d="M175 54L175 125"/>
+        <text x="163" y="94" class="k end">1</text>
+        <text x="151" y="94" class="l end">send</text></g>
+        <g class="st c-no" data-step="2" data-shake="A">
+        <path class="w route" d="M172 154L172 178Q172 190 160 190L102 190Q90 190 90 202L90 226"/>
+        <text x="131" y="182" class="k mid">2</text>
+        <path class="stop" data-land="" d="M85 222l10 10M95 222l-10 10"/></g>
+        <g class="st c-no" data-step="3">
+        <path class="w back" d="M28 230L28 51Q28 39 40 39L153 39"/>
+        <path class="hd" d="M147.73 41.88L153 39L147.73 36.12"/>
+        <text x="40" y="132" class="k">3</text>
+        <text x="52" y="132" class="l">503: full</text></g>
+        <g class="st c-ok" data-step="4">
+        <path class="w route" d="M185 54L185 125"/>
+        <text x="197" y="94" class="k">4</text>
+        <text x="209" y="94" class="l">again</text></g>
+        <g class="st c-ok" data-step="5">
+        <path class="w route" d="M188 154L188 178Q188 190 200 190L251.2 190Q263.2 190 263.2 202L263.2 240"/>
+        <text x="226" y="182" class="k mid">5</text>
+        <rect data-land="" class="slot on c-ok" x="258.2" y="243" width="10" height="18" rx="3"/></g>
+        <g class="st c-ok" data-step="6">
+        <path class="w back" d="M332 230L332 51Q332 39 320 39L207 39"/>
+        <path class="hd" d="M212.27 36.12L207 39L212.27 41.88"/>
+        <text x="320" y="132" class="k end">6</text>
+        <text x="308" y="132" class="l end">taken</text></g>
+      </svg>
+      <ol class="steps">
+        <li data-step="1"><span>The app sends one message to the balancer.</span></li>
+        <li data-step="2"><span>The balancer hands it to any server. This time, server A.</span></li>
+        <li data-step="3"><span>Server A is full, so it answers 503: not me, try again.</span></li>
+        <li data-step="4"><span>The app tries again.</span></li>
+        <li data-step="5"><span>The balancer hands this try to server B, which has room and takes it.</span></li>
+        <li data-step="6"><span>Server B answers: taken.</span></li>
+      </ol>
+    </div>
+    <figcaption>One send finding a server with room. It plays once when you reach it; tap the drawing to pause.</figcaption>
+  </figure>
+</section>
+
+<!-- BUILDS: a map of parts. It appears in reading order, and the numbered pins land last.
+     Each piece is a <g data-beat="N">. A route that is a direct child of a piece is drawn; the rest
+     settles into place. In ol.steps, <li data-beat="N"> is the line shown from piece N on, and
+     <li data-beat="pins"> the line for the pins. -->
+<section>
+  <h2>A map: it builds itself in reading order</h2>
+  <figure class="exhibit" style="--w:360">
+    <div class="mx builds" data-rest="The whole map: how PostBox is built, and nine findings.">
+      <svg class="d" viewBox="0 0 360 578" role="img" aria-label="How PostBox is built: your browser talks to the API, the API to the worker, the worker takes mail from the inbox and starts send jobs in the outbox; nine numbered findings">
+        <g data-beat="2">
+        <path class="w route c-go" d="M44 38L44 92"/></g>
+        <g data-beat="4">
+        <path class="w route c-go" d="M44 124L44 178"/></g>
+        <g data-beat="7">
+        <path class="w route c-go" d="M44 214L44 320"/></g>
+        <g data-beat="1">
+        <rect class="thing" x="22" y="8" width="36" height="28" rx="4"/>
+        <path class="ink" d="M22 16.5H58"/>
+        <circle class="inkf" cx="27.5" cy="12.3" r="1.2"/>
+        <circle class="inkf" cx="32" cy="12.3" r="1.2"/>
+        <rect class="thing" x="49" y="19" width="16" height="26" rx="3.5"/>
+        <path class="ink" d="M55 40.5h4"/>
+        <text x="84" y="31" class="n">Your browser or phone</text></g>
+        <g data-beat="2">
+        <text x="58" y="70" class="s">reads and changes</text>
+        <g class="pin hot">
+        <circle cx="184" cy="65.5" r="9"/>
+        <text x="184" y="70.1">1</text></g></g>
+        <g data-beat="3">
+        <rect class="thing" x="24" y="92" width="40" height="32" rx="5"/>
+        <path class="ink" d="M24 108H64M49 100h8M49 116h8"/>
+        <circle class="inkf" cx="32" cy="100" r="1.5"/>
+        <circle class="inkf" cx="32" cy="116" r="1.5"/>
+        <text x="84" y="105" class="n">API</text>
+        <text x="84" y="123">folders, search, drafts</text>
+        <path class="thing sm" d="M266 97.5v6a5.5 3 0 0 0 11 0v-6a5.5 3 0 0 0 -11 0a5.5 3 0 0 0 11 0"/>
+        <text x="336" y="105" class="s end">400 MB</text></g>
+        <g data-beat="4">
+        <text x="58" y="156" class="s">local socket</text></g>
+        <g data-beat="5">
+        <circle class="thing" cx="44" cy="196" r="18"/>
+        <path class="ink" d="M52.6 191a9.6 9.6 0 1 0 1 6.5"/>
+        <path class="ink" d="M53.8 185.6l-.9 5.8-5.7-1.3"/>
+        <text x="84" y="191" class="n">Worker</text>
+        <text x="84" y="209">a loop, every second:</text>
+        <text x="84" y="227">finds mail that is due,</text>
+        <text x="84" y="245">hands it to a sender</text>
+        <path class="thing sm" d="M258 235.2v9.6a7.5 3.2 0 0 0 15 0v-9.6a7.5 3.2 0 0 0 -15 0a7.5 3.2 0 0 0 15 0"/>
+        <text x="336" y="245" class="s end">1.1 GB</text>
+        <g class="pin hot">
+        <circle cx="244" cy="240.5" r="9"/>
+        <text x="244" y="245.1">6</text></g>
+        <g class="pin hot">
+        <circle cx="278" cy="204.5" r="9"/>
+        <text x="278" y="209.1">2</text></g></g>
+        <g data-beat="6">
+        <rect class="thing" x="304" y="150" width="30" height="30" rx="6"/>
+        <path class="ink" d="M309.5 159h19v12h-19zM310 159.5l9 6.5 9-6.5"/>
+        <text x="319" y="196" class="n mid">Inbox</text>
+        <path class="w" d="M304 165L160 165Q150 165 140 165L84 165Q74 165 67.93 172.95L59.5 184"/>
+        <path class="hd" d="M60.41 178.07L59.5 184L64.98 181.56"/></g>
+        <g data-beat="7">
+        <text x="58" y="272" class="s">starts jobs,</text>
+        <text x="58" y="289" class="s">checks them</text>
+        <g class="pin hot">
+        <circle cx="154" cy="280" r="9"/>
+        <text x="154" y="284.6">3</text></g></g>
+        <g data-beat="8">
+        <rect class="frame" x="16" y="320" width="328" height="154" rx="7"/>
+        <path class="ink" d="M16 343H344"/>
+        <circle class="inkf" cx="27.5" cy="331.5" r="1.6"/>
+        <circle class="inkf" cx="33.5" cy="331.5" r="1.6"/>
+        <circle class="inkf" cx="39.5" cy="331.5" r="1.6"/>
+        <text x="52" y="336.5" class="n">Outbox: the send jobs</text>
+        <circle class="stn c-go" cx="44" cy="320" r="4"/></g>
+        <g data-beat="9">
+        <rect class="pane" x="28" y="354" width="132" height="58" rx="4"/>
+        <circle class="ink" cx="43" cy="367.4" r="2.9"/>
+        <path class="ink" d="M37.4 377.6a5.6 5.4 0 0 1 11.2 0"/>
+        <text x="56" y="376" class="n">Sender</text>
+        <text x="38" y="400" class="s">one per message</text></g>
+        <g data-beat="10">
+        <path class="w" d="M160 383L200 383"/>
+        <path class="hd" d="M194.73 385.88L200 383L194.73 380.12"/>
+        <g class="pin hot">
+        <circle cx="180" cy="366" r="9"/>
+        <text x="180" y="370.6">4</text></g>
+        <rect class="pane" x="200" y="354" width="132" height="58" rx="4"/>
+        <circle class="ink" cx="215" cy="367.4" r="2.9"/>
+        <path class="ink" d="M209.4 377.6a5.6 5.4 0 0 1 11.2 0"/>
+        <circle class="ink" cx="229" cy="367.4" r="2.9"/>
+        <path class="ink" d="M223.4 377.6a5.6 5.4 0 0 1 11.2 0"/>
+        <circle class="ink" cx="243" cy="367.4" r="2.9"/>
+        <path class="ink" d="M237.4 377.6a5.6 5.4 0 0 1 11.2 0"/>
+        <text x="256" y="376" class="n">Checks</text>
+        <text x="210" y="400" class="s">spam, size, address</text>
+        <g class="pin hot">
+        <circle cx="332" cy="354" r="9"/>
+        <text x="332" y="358.6">8</text></g></g>
+        <g data-beat="11">
+        <path class="thing sm" d="M30 424h8l4 4v14H30z"/>
+        <path class="ink" d="M38 424v4h4M33 433h6M33 437h6"/>
+        <text x="54" y="436">each job has its own log</text>
+        <text x="54" y="454" class="s">one growing file per job</text>
+        <g class="pin hot">
+        <circle cx="294" cy="431.5" r="9"/>
+        <text x="294" y="436.1">5</text></g></g>
+        <g data-beat="12">
+        <rect class="thing sm" x="24" y="494" width="8" height="11" rx="1.6"/>
+        <rect class="thing sm" x="35" y="494" width="8" height="11" rx="1.6"/>
+        <rect class="thing sm" x="46" y="494" width="8" height="11" rx="1.6"/>
+        <rect class="thing sm" x="57" y="494" width="8" height="11" rx="1.6"/>
+        <rect class="thing sm" x="68" y="494" width="8" height="11" rx="1.6"/>
+        <text x="92" y="504" class="n">The code</text>
+        <text x="92" y="522" class="s">5 files: 12,400 lines</text>
+        <g class="pin hot">
+        <circle cx="170" cy="499.5" r="9"/>
+        <text x="170" y="504.1">7</text></g></g>
+        <g data-beat="13">
+        <circle class="thing" cx="44" cy="552" r="12"/>
+        <path class="ink" d="M44 538.5v-3M41 535.5h6M44 552v-7M44 552l5 3"/>
+        <text x="92" y="550" class="n">Each release</text>
+        <text x="92" y="568" class="s">a 20-minute check</text>
+        <g class="pin hot">
+        <circle cx="190" cy="545.5" r="9"/>
+        <text x="190" y="550.1">9</text></g></g>
+      </svg>
+      <ol class="steps">
+        <li data-beat="1"><span>You open PostBox in a browser or on a phone. The API serves it.</span></li>
+        <li data-beat="4"><span>The API hands work to the worker, which also takes mail from the inbox.</span></li>
+        <li data-beat="7"><span>The worker starts send jobs in the outbox and checks them.</span></li>
+        <li data-beat="12"><span>Around it: the code, and the check every release needs.</span></li>
+        <li data-beat="pins"><span>Nine places where it needs work.</span></li>
+      </ol>
+    </div>
+    <figcaption>A map has no traveller, so the drawing itself arrives, in the order you would read it.</figcaption>
+  </figure>
+</section>
+
+<!-- DRIVE: a "what if". The reader drags a marker along a line and the drawing answers.
+     data-edges: where each stretch starts, and where the last one ends. data-y: the height of the line.
+     data-tag: the words on the marker. Everything that belongs to stretch N is a direct child of the svg
+     with data-zone="N". In ol.steps, <li data-zone="N"> is what the drawing says in stretch N.
+     The script adds the marker and the bar, and moves the marker across once when the reader reaches it. -->
+<section>
+  <h2>A what-if: the reader drives it</h2>
+  <figure class="exhibit" style="--w:1000">
+    <div class="mx drive" data-edges="140 260 510 840 986" data-y="104" data-tag="mail arrives" data-rest="Drag the blue marker along the days.">
+      <div class="swipe">
+      <svg class="d" viewBox="0 0 1000 228" role="img" aria-label="Timeline of an out-of-office reply: being set up for about a minute, too early before the first day, then the bot answers by itself until the last day, then too late; your own Reply button works the whole time">
+        <text x="10" y="100" class="n">When a mail</text>
+        <text x="10" y="117" class="n">arrives</text>
+        <path class="road dots" data-zone="0" d="M140 104H260"/>
+        <path class="road c-no" data-zone="1" d="M260 104H510"/>
+        <path class="road main c-ok" data-zone="2" d="M510 104H840"/>
+        <g data-zone="3">
+        <path class="road c-no" d="M840 104H978"/>
+        <path class="hd strong c-no" d="M974 98l7 6-7 6"/></g>
+        <g class="zone" data-zone="0">
+        <path class="ink" d="M143 30h12M143 52h12M145 30c0 7 8 8 8 11s-8 4-8 11M153 30c0 7-8 8-8 11s8 4 8 11"/>
+        <text x="166" y="46" class="n">being set up</text>
+        <text x="166" y="63" class="s">≈ 1 min</text></g>
+        <g class="zone" data-zone="1">
+        <path class="ink" d="M283 36V32"/>
+        <circle class="inkf" cx="283" cy="30.6" r="2"/>
+        <rect class="thing" x="272" y="36" width="22" height="16" rx="5"/>
+        <path class="ink" d="M277 43h4M285 43h4"/>
+        <text x="304" y="46" class="n">too early</text>
+        <text x="304" y="63" class="s">no reply before day 1</text>
+        <text x="296" y="33" class="k c-mute">z</text>
+        <text x="302" y="27" class="k c-mute">z</text></g>
+        <g class="zone" data-zone="2">
+        <path class="ink" d="M533 36V32"/>
+        <circle class="slot on c-ok" cx="533" cy="30.6" r="2"/>
+        <rect class="thing" x="522" y="36" width="22" height="16" rx="5"/>
+        <circle class="inkf" cx="529" cy="43" r="1.7"/>
+        <circle class="inkf" cx="537" cy="43" r="1.7"/>
+        <text x="554" y="46" class="n">bot answers by itself</text>
+        <text x="554" y="63" class="s">sent within a minute</text></g>
+        <g class="zone" data-zone="3">
+        <path class="ink" d="M863 36V32"/>
+        <circle class="inkf" cx="863" cy="30.6" r="2"/>
+        <rect class="thing" x="852" y="36" width="22" height="16" rx="5"/>
+        <path class="ink" d="M857 43h4M865 43h4"/>
+        <text x="884" y="46" class="n">too late</text>
+        <text x="884" y="63" class="s">after the last day</text>
+        <text x="876" y="33" class="k c-mute">z</text>
+        <text x="882" y="27" class="k c-mute">z</text></g>
+        <circle class="stn" cx="140" cy="104" r="5.5"/>
+        <text x="140" y="131" class="n mid">switched on</text>
+        <text x="140" y="148" class="s mid">or dates changed</text>
+        <circle class="stn" cx="260" cy="104" r="5.5"/>
+        <text x="260" y="131" class="n mid">ready</text>
+        <circle class="stn" cx="510" cy="104" r="5.5"/>
+        <text x="510" y="131" class="n mid">first day</text>
+        <circle class="stn" cx="840" cy="104" r="5.5"/>
+        <text x="840" y="131" class="n mid">last day</text>
+        <text x="385" y="131" class="s mid">days to weeks</text>
+        <rect class="gap" x="377" y="99" width="16" height="10"/>
+        <path class="ink" d="M376 110l5-12M389 110l5-12"/>
+        <text x="10" y="194" class="n">Your</text>
+        <text x="10" y="211" class="n">Reply button</text>
+        <g class="joinbtn">
+        <rect class="btn" x="140" y="181" width="60" height="30" rx="8"/>
+        <text x="170" y="201" class="n mid onbtn">Reply</text></g>
+        <g class="c-go">
+        <path class="w strong" d="M208 196L986 196"/>
+        <path class="hd" d="M979.86 199.36L986 196L979.86 192.64"/></g>
+        <text x="222" y="186" class="n">works any time</text>
+        <text x="222" y="216" class="s">while the mail is kept</text>
+      </svg>
+      </div>
+      <ol class="steps">
+        <li data-zone="0"><span><b>Being set up.</b> No reply by itself yet. Your Reply button works.</span></li>
+        <li data-zone="1"><span><b>Too early.</b> The holiday has not started, so the bot stays quiet.</span></li>
+        <li data-zone="2"><span><b>The bot answers by itself,</b> within a minute of the mail arriving.</span></li>
+        <li data-zone="3"><span><b>Too late.</b> The holiday is over. You reply yourself.</span></li>
+      </ol>
+    </div>
+    <figcaption>Move the moment a mail arrives, and see whether the out-of-office bot answers.</figcaption>
+  </figure>
+</section>
+
+<!-- VIEWS: a before and after on one drawing. The boxes never move.
+     data-view="diff": open on What changed, the only view that shows both paths at rest.
+     Each edge is a <g class="e" data-edge="name" data-in="before|after|both">; add data-changed to
+     an edge that stays but changes its role. data-only="after diff" shows a label in those views.
+     data-routes-VIEW lists the routes dots flow along: edge names in order, routes split by ";".
+     Dots flow while the drawing is on screen, with a Pause button. -->
+<section>
+  <h2>A before and after, on one drawing</h2>
+  <figure class="exhibit" style="--w:300">
+    <div class="mx views" data-view="diff" data-routes-before="rp pt ta" data-routes-after="rp ps sa" data-routes-diff="rp ps sa">
+      <div class="ctl top"><span class="seg" role="group" aria-label="View"><button type="button" data-view="before">Before</button><button type="button" data-view="after">After</button><button type="button" data-view="diff">What changed</button></span></div>
+      <svg viewBox="0 0 300 294" role="img" aria-label="How DECIDE answers reach the agent, before and after Send">
+        <g class="box"><rect x="100" y="4" width="100" height="34" rx="7"/><text x="150" y="26">You</text></g>
+        <g class="box"><rect x="100" y="84" width="100" height="34" rx="7"/><text x="150" y="106">Page</text></g>
+        <g class="box"><rect x="6" y="170" width="100" height="34" rx="7"/><text x="56" y="192">Terminal</text></g>
+        <g class="box"><rect x="194" y="170" width="100" height="34" rx="7"/><text x="244" y="192">Server</text></g>
+        <g class="box"><rect x="100" y="256" width="100" height="34" rx="7"/><text x="150" y="278">Agent</text></g>
+        <g class="e" data-edge="rp" data-in="both"><path class="wire" d="M150 38 V82"/><text x="158" y="65">answers</text></g>
+        <g class="e" data-edge="pt" data-in="both" data-changed><path class="wire" d="M122 118 L74 168"/><text x="96" y="138" text-anchor="end">Copy, paste</text><text data-only="after diff" x="84" y="154" text-anchor="end">fallback</text></g>
+        <g class="e" data-edge="ta" data-in="both" data-changed><path class="wire" d="M74 204 L124 254"/><text x="90" y="238" text-anchor="end">pasted</text></g>
+        <g class="e" data-edge="ps" data-in="after"><path class="wire" d="M178 118 L226 168"/><text x="212" y="142">Send</text></g>
+        <g class="e" data-edge="sa" data-in="after"><path class="wire" d="M226 204 L176 254"/><text x="210" y="238">wait returns</text></g>
+      </svg>
+      <!-- One line per view, shown under the drawing. -->
+      <p class="say" data-say-before="Before: Copy was the only way back. You pasted the answers into the agent's terminal."
+         data-say-after="After: Send stores the answers as a comment, and the agent's wait returns with them."
+         data-say-diff="Green is new. Amber, dashed, is the old path, now the fallback. Grey is unchanged."></p>
+    </div>
+    <figcaption>How DECIDE answers reach the agent, before and after Send.</figcaption>
+  </figure>
+</section>
+
+<!-- STATES: a state change. data-state: the state the token starts on.
+     Each state is a <g class="node" data-s="id" data-say="line shown while in it">.
+     Each transition is a <g class="e" data-from="id" data-to="id"> with a wire; data-from="*" means
+     from any state. Each event is a button with data-go="id"; data-from on the button lists the
+     states it works from, and data-refuse is what it says anywhere else. -->
+<section>
+  <h2>A state change</h2>
+  <figure class="exhibit" style="--w:320">
+    <div class="mx states" data-state="na">
+      <svg viewBox="0 0 320 240" role="img" aria-label="State diagram of a DECIDE question's answer">
+        <g class="e" data-from="na" data-to="c"><path class="wire" d="M136 40 C136 95 61 95 61 148"/><text class="on-wire" x="99" y="96" text-anchor="middle">pick yours</text></g>
+        <g class="e" data-from="na" data-to="ch"><path class="wire" d="M160 40 V148"/><text class="on-wire" x="160" y="124" text-anchor="middle">pick other</text></g>
+        <g class="e" data-from="na" data-to="d"><path class="wire" d="M184 40 C184 95 259 95 259 148"/><text class="on-wire" x="221" y="96" text-anchor="middle">use defaults</text></g>
+        <g class="e" data-from="*" data-to="na"><path class="stub" d="M61 194 V214 M160 194 V214"/><path class="wire dash" d="M259 194 V214 H4 V23 H98"/><text x="160" y="233" text-anchor="middle">Clear answers</text></g>
+        <g class="node" data-s="na" data-say="→ **50**  _(proposed; not explicitly answered)_"><rect x="100" y="6" width="120" height="34" rx="7"/><text x="160" y="28">not answered</text></g>
+        <g class="node" data-s="c" data-say="→ **50**  _(confirmed)_"><rect x="16" y="150" width="90" height="44" rx="7"/><text x="61" y="177">confirmed</text></g>
+        <g class="node" data-s="ch" data-say="→ **500**  ✎ (was: 50)"><rect x="115" y="150" width="90" height="44" rx="7"/><text x="160" y="177">changed</text></g>
+        <g class="node" data-s="d" data-say="→ **50**  _(accepted by default)_"><rect x="214" y="150" width="90" height="44" rx="7"/><text x="259" y="168">accepted</text><text x="259" y="185">by default</text></g>
+      </svg>
+      <div class="ctl"><button type="button" data-go="c">Pick 50 · proposed</button><button type="button" data-go="ch">Pick 500</button><button type="button" data-go="d" data-from="na" data-refuse="Already answered: defaults fill only unanswered questions.">Use defaults</button><button type="button" data-go="na">Clear answers</button></div>
+      <p class="say"></p>
+    </div>
+    <figcaption>The answer states of a DECIDE question. The buttons are the real events.</figcaption>
+  </figure>
+</section>
+
+</main>
+
+<!-- ===== Motion script: copy the whole element. ===== -->
+<script>
+(function () {
+  'use strict';
+  // Steps, pieces, stretches, views and states are marked in the markup; this adds the arrowheads and the
+  // controls, plays each exhibit once when the reader reaches it, and keeps everything still under Reduce Motion. It also adds
+  // the "swipe" line under a drawing that slides sideways on a narrow screen.
+  var NS = 'http://www.w3.org/2000/svg';
+  var still = matchMedia('(prefers-reduced-motion: reduce)');
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+  function make(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function button(text, label) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = text;
+    if (label) b.setAttribute('aria-label', label);
+    return b;
+  }
+
+  // Arrowheads follow each wire's last segment, so the wire is the only geometry to draw.
+  function heads(mx) {
+    each(mx.querySelectorAll('path.wire'), function (p) {
+      var L = p.getTotalLength(), a = p.getPointAtLength(L - 1), b = p.getPointAtLength(L);
+      var t = Math.atan2(b.y - a.y, b.x - a.x), s = 6, w = 0.5;
+      var at = function (d) { return (b.x - s * Math.cos(t + d)).toFixed(1) + ' ' + (b.y - s * Math.sin(t + d)).toFixed(1); };
+      make('path', { 'class': 'hd', d: 'M' + at(-w) + 'L' + b.x.toFixed(1) + ' ' + b.y.toFixed(1) + 'L' + at(w) }, p.parentNode);
+    });
+  }
+
+  // One dot runs once along the given wires, in order, then removes itself.
+  function travel(svg, wires, color) {
+    if (still.matches || !wires.length) return;
+    var frames = [], total = 0;
+    wires.forEach(function (w) {
+      var L = w.getTotalLength(); total += L;
+      for (var i = 0; i <= 20; i++) { var q = w.getPointAtLength(L * i / 20); frames.push({ transform: 'translate(' + q.x + 'px,' + q.y + 'px)' }); }
+    });
+    var dot = make('circle', { r: 4, 'class': 'dot' }, svg);
+    if (color) dot.style.fill = color;
+    var anim = dot.animate(frames, { duration: Math.max(500, total * 3.2), easing: 'ease-in-out' });
+    anim.onfinish = anim.oncancel = function () { dot.remove(); };
+  }
+  // Pause, a new step or a new view stops the dot in flight too, not only the next one.
+  function stop(svg) { each(svg.querySelectorAll('.dot'), function (d) { d.remove(); }); }
+  still.addEventListener('change', function () {
+    if (!still.matches) return;
+    each(document.querySelectorAll('.mx svg'), stop);
+    stage.scenes.forEach(function (s) { if (s.playing()) s.still(); });
+  });
+
+  // ---- A timeline: each moving thing has one track per property, so the picture is a function of time.
+  // Nothing is attached until build(); after reset() the drawing is the plain, complete drawing again.
+  function centred(el) { el.style.transformBox = 'fill-box'; el.style.transformOrigin = 'center'; return el; }
+  function Timeline() { this.tracks = []; this.marks = []; this.dash = []; this.end = 0; this.anims = null; }
+  Timeline.prototype.key = function (el, prop, t, v, ease) {
+    var tr = null;
+    for (var i = 0; i < this.tracks.length; i++) if (this.tracks[i].el === el && this.tracks[i].prop === prop) tr = this.tracks[i];
+    if (!tr) { tr = { el: el, prop: prop, keys: [] }; this.tracks.push(tr); }
+    tr.keys.push({ t: t, v: v, ease: ease || 'linear' });
+    if (t > this.end) this.end = t;
+  };
+  Timeline.prototype.appear = function (el, t, d) { this.key(el, 'opacity', t, 0, 'ease-out'); this.key(el, 'opacity', t + (d || 220), 1); };
+  Timeline.prototype.vanish = function (el, t, d) { this.key(el, 'opacity', t, 1, 'ease-in'); this.key(el, 'opacity', t + (d || 200), 0); };
+  // Move el along a path: a gentle start and stop, an even speed between. drawToo draws the line behind it.
+  Timeline.prototype.travel = function (el, path, t, dur, drawToo) {
+    var L = path.getTotalLength(), N = Math.max(12, Math.round(L / 7));
+    if (drawToo) { this.dash.push([path, L]); this.key(path, 'opacity', t - 1, 0); this.key(path, 'opacity', t, 1); }
+    for (var i = 0; i <= N; i++) {
+      var u = i / N, s = u * u * (3 - 2 * u), p = path.getPointAtLength(L * s);
+      this.key(el, 'transform', t + dur * u, 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px)');
+      if (drawToo) this.key(path, 'strokeDashoffset', t + dur * u, (L * (1 - s)).toFixed(1));
+    }
+  };
+  Timeline.prototype.draw = function (path, t, dur) {
+    var L = path.getTotalLength(); this.dash.push([path, L]);
+    this.key(path, 'opacity', t - 1, 0); this.key(path, 'opacity', t, 1);
+    this.key(path, 'strokeDashoffset', t, L, 'cubic-bezier(.45,0,.25,1)'); this.key(path, 'strokeDashoffset', t + dur, 0);
+  };
+  Timeline.prototype.pop = function (el, t) {
+    centred(el); this.appear(el, t, 90);
+    this.key(el, 'scale', t, '.2', 'cubic-bezier(.3,1.5,.5,1)'); this.key(el, 'scale', t + 300, '1');
+  };
+  Timeline.prototype.shake = function (el, t) {
+    var xs = [0, -4, 4, -3, 2, 0];
+    for (var i = 0; i < xs.length; i++) this.key(el, 'translate', t + i * 70, xs[i] + 'px 0px', 'ease-in-out');
+  };
+  Timeline.prototype.ring = function (svg, x, y, t, color) {
+    var c = centred(make('circle', { cx: x, cy: y, r: 9, 'class': 'fx ring' }, svg)); c.style.color = color;
+    this.key(c, 'opacity', t - 1, 0); this.key(c, 'opacity', t, 0.6, 'ease-out'); this.key(c, 'opacity', t + 520, 0);
+    this.key(c, 'transform', t, 'scale(1)', 'ease-out'); this.key(c, 'transform', t + 520, 'scale(2)');
+  };
+  Timeline.prototype.mark = function (t, say, li) { this.marks.push({ t: t, say: say, li: li, n: this.marks.length + 1 }); };
+  Timeline.prototype.build = function () {
+    if (this.anims) return;
+    var total = this.end;
+    this.dash.forEach(function (d) { d[0].style.strokeDasharray = d[1] + ' ' + d[1]; });
+    this.anims = this.tracks.map(function (tr) {
+      var ks = tr.keys.slice().sort(function (a, b) { return a.t - b.t; }), kf = [];
+      function frame(k, off) { var o = { offset: Math.min(1, off), easing: k.ease }; o[tr.prop] = k.v; return o; }
+      if (ks[0].t > 0) kf.push(frame(ks[0], 0));
+      ks.forEach(function (k) { kf.push(frame(k, k.t / total)); });
+      if (ks[ks.length - 1].t < total) kf.push(frame(ks[ks.length - 1], 1));
+      var a = tr.el.animate(kf, { duration: total, fill: 'both' }); a.pause(); return a;
+    });
+  };
+  Timeline.prototype.seek = function (t) { this.build(); this.anims.forEach(function (a) { a.currentTime = t; }); };
+  Timeline.prototype.reset = function () {
+    if (!this.anims) return;
+    this.anims.forEach(function (a) { a.cancel(); }); this.anims = null;
+    this.dash.forEach(function (d) { d[0].style.strokeDasharray = ''; });
+  };
+
+  // ---- Who plays when. An exhibit plays once by itself when the reader reaches it, one at a time, top
+  // first. It never loops, it waits while it is off the screen, and it never starts again on its own.
+  var stage = { scenes: [], timer: 0 };
+  stage.add = function (sc) {
+    sc.seen = 0; sc.played = false; sc.touched = false; sc.away = false;
+    stage.scenes.push(sc);
+    new IntersectionObserver(function (es) {
+      sc.seen = es[es.length - 1].intersectionRatio;
+      if (sc.seen < 0.15 && sc.playing() && !sc.touched) { sc.pause(); sc.away = true; }
+      clearTimeout(stage.timer); stage.timer = setTimeout(stage.next, 500);   // not while scrolling past
+    }, { threshold: [0, 0.15, 0.5, 0.75] }).observe(sc.el.closest('.swipe') || sc.el);
+  };
+  stage.next = function () {
+    if (still.matches || document.hidden) return;
+    if (stage.scenes.some(function (s) { return s.playing(); })) return;
+    for (var i = 0; i < stage.scenes.length; i++) {
+      var s = stage.scenes[i];
+      if (s.seen < 0.5 || s.touched) continue;
+      if (s.away) { s.away = false; s.resume(); return; }
+      if (!s.played) { s.played = true; s.start(); return; }
+    }
+  };
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stage.scenes.forEach(function (s) { if (s.playing() && !s.touched) { s.pause(); s.away = true; } });
+    else stage.next();
+  });
+
+  // ---- The fixed controls: a bar that rides at the top of the screen while its drawing is in view.
+  // Play or pause, a line to drag through time, back, next, the whole drawing; under them the step in words.
+  function dock(mx, withBar, reset) {
+    var d = { box: document.createElement('div'), cap: document.createElement('p') }, row = document.createElement('div'), more = document.createElement('span');
+    d.box.className = 'dock'; row.className = 'row'; more.className = 'more'; d.cap.className = 'cap'; d.cap.setAttribute('aria-live', 'polite');
+    d.play = button('▶', 'Play'); d.play.className = 'pp'; row.append(d.play);
+    if (withBar) { d.bar = document.createElement('input'); d.bar.type = 'range'; d.bar.min = 0; d.bar.value = 0; d.bar.setAttribute('aria-label', 'Drag through time'); row.append(d.bar); }
+    else { var grow = document.createElement('span'); grow.className = 'grow'; row.append(grow); }
+    if (reset) { d.all = button('Reset'); more.append(d.all); }
+    else { d.back = button('‹', 'Back one step'); d.next = button('›', 'Next step'); d.all = button('All', 'Show the whole drawing'); more.append(d.back, d.next, d.all); }
+    row.append(more); d.box.append(row, d.cap); mx.prepend(d.box);
+    return d;
+  }
+  function face(d, mx, playing, done) {
+    d.play.textContent = playing ? '❚❚' : done ? '↻' : '▶';
+    d.play.setAttribute('aria-label', playing ? 'Pause' : done ? 'Play again' : 'Play');
+    mx.classList.toggle('playing', playing);
+  }
+  function player(mx, svg, tl, rest) {
+    var t = 0, playing = false, active = false, last = 0, raf = 0, target = 0, endTimer = 0, stepTimer = 0, done = false, sc, said = null;
+    var d = dock(mx, true), lis = mx.querySelectorAll('ol.steps li');
+    d.bar.max = tl.end; d.bar.step = 10;
+    function at() { var m = -1; tl.marks.forEach(function (x, i) { if (x.t <= t) m = i; }); return m; }
+    function paint() {
+      if (active) tl.seek(t);
+      d.bar.value = t; d.bar.style.setProperty('--p', (100 * t / tl.end).toFixed(1) + '%');
+      var m = active ? tl.marks[at()] : null;
+      var cap = m ? '<b>' + m.n + ' of ' + tl.marks.length + '</b> · ' + m.say : rest;
+      if (cap !== said) { said = cap; d.cap.innerHTML = cap; d.bar.setAttribute('aria-valuetext', d.cap.textContent); }
+      each(lis, function (li) { li.classList.toggle('now', !!m && li === m.li); });
+      face(d, mx, playing, done && !active);
+      d.back.disabled = !active || t <= 0; d.next.disabled = active && t >= tl.end; d.all.disabled = !active;
+    }
+    function wake() { clearTimeout(endTimer); clearTimeout(stepTimer); if (!active) { tl.build(); active = true; t = 0; } }
+    function pause() { playing = false; cancelAnimationFrame(raf); clearTimeout(stepTimer); paint(); }
+    function whole() { pause(); clearTimeout(endTimer); tl.reset(); active = false; t = 0; paint(); }
+    function finish() { done = true; endTimer = setTimeout(function () { whole(); stage.next(); }, 1800); }
+    function frame(ts) {
+      if (!playing) return;
+      t = Math.min(target, t + (ts - last)); last = ts;
+      if (t >= target) { playing = false; paint(); if (t >= tl.end) finish(); return; }
+      paint(); raf = requestAnimationFrame(frame);
+    }
+    function run(to) {
+      wake(); if (t >= tl.end) t = 0;
+      target = to;
+      if (still.matches) { t = to; paint(); if (t >= tl.end) finish(); return; }   // Reduce Motion: the result, at once
+      playing = true; last = performance.now(); paint(); raf = requestAnimationFrame(frame);
+    }
+    function after(i) { return i + 1 < tl.marks.length ? tl.marks[i + 1].t - 1 : tl.end; }
+    function steps() {   // Reduce Motion: Play shows each step's result in turn, without movement
+      var i = Math.max(0, at());
+      (function go() { t = after(i); playing = true; paint();
+        if (++i < tl.marks.length) stepTimer = setTimeout(go, 1900); else { playing = false; paint(); finish(); } })();
+    }
+    function toggle() {
+      sc.touched = true;
+      if (playing) return pause();
+      if (still.matches) { wake(); if (t >= tl.end) t = 0; return steps(); }
+      run(tl.end);
+    }
+    d.play.addEventListener('click', toggle);
+    svg.addEventListener('click', toggle);   // a tap on the drawing pauses or plays, as on a video
+    d.next.addEventListener('click', function () {
+      sc.touched = true; pause(); var fresh = !active; wake();
+      var i = fresh || t >= tl.end ? 0 : at();
+      if (!fresh && t < tl.end && t >= after(i) - 5) i++;
+      run(after(Math.min(i, tl.marks.length - 1)));
+    });
+    d.back.addEventListener('click', function () {
+      sc.touched = true; pause(); wake(); var i = Math.max(0, at());
+      if (still.matches) t = after(t >= after(i) - 5 && i > 0 ? i - 1 : i);
+      else t = tl.marks[t - tl.marks[i].t < 300 && i > 0 ? i - 1 : i].t;
+      paint();
+    });
+    d.all.addEventListener('click', function () { sc.touched = true; whole(); });
+    d.bar.addEventListener('input', function () { var v = +d.bar.value; sc.touched = true; pause(); wake(); t = v; paint(); });
+    sc = { el: svg, playing: function () { return playing; }, pause: pause, still: whole, start: function () { run(tl.end); }, resume: function () { run(tl.end); } };
+    stage.add(sc);
+    paint();
+  }
+  // A step's line: the first path that is a wire (old drawings) or a line of the drawing sheet.
+  function wireOf(g) { return g.querySelector('path.wire, path.w:not(.hair)'); }
+
+  // Stepper, a flow: one traveller goes step by step and each part reacts when it arrives.
+  // At rest every step is drawn. The steps, their order and what reacts all come from the markup.
+  function stepper(mx) {
+    var svg = mx.querySelector('svg'), tl = new Timeline(), n = 0, t = 0, tok = null, pos = null, col = '';
+    each(svg.querySelectorAll('g.st[data-step]'), function (g) { n = Math.max(n, +g.dataset.step); });
+    function token(color) { var g = make('g', { 'class': 'fx tok' }, svg); g.style.color = color; centred(make('circle', { r: 6 }, g)); return g; }
+    for (var k = 1; k <= n; k++) {
+      var g = svg.querySelector('g.st[data-step="' + k + '"]'); if (!g) continue;
+      var li = mx.querySelector('ol.steps li[data-step="' + k + '"]'), w = wireOf(g), c = getComputedStyle(g).color;
+      var lands = [].slice.call(g.querySelectorAll('[data-land]'));
+      tl.mark(t, li ? li.innerHTML : 'Step ' + k, li);
+      each(g.querySelectorAll('text, .hd, polygon'), function (e) { if (lands.indexOf(e) < 0) tl.appear(e, t, 200); });
+      if (w) {
+        var L = w.getTotalLength(), a = w.getPointAtLength(0), b = w.getPointAtLength(L), dur = Math.min(1500, Math.max(700, L / 0.15));
+        // The same traveller goes on if this step starts where the last one ended, in the same colour.
+        if (!(tok && c === col && Math.hypot(a.x - pos.x, a.y - pos.y) < 40)) {
+          if (tok) tl.vanish(tok, t, 180);
+          tok = token(c); col = c;
+          tl.key(tok, 'transform', t, 'translate(' + a.x.toFixed(1) + 'px,' + a.y.toFixed(1) + 'px)');
+          tl.pop(tok.firstChild, t + 100); tl.appear(tok, t + 100, 80); t += 350;
+        }
+        var dotted = w.classList.contains('back') || w.classList.contains('dash') || w.classList.contains('stub');
+        if (dotted) tl.appear(w, t, 400);
+        tl.travel(tok, w, t, dur, !dotted);
+        t += dur; pos = b;
+        if (!lands.length) tl.ring(svg, b.x, b.y, t, c);
+      }
+      lands.forEach(function (e) { tl.pop(e, t); });
+      var part = g.dataset.shake && svg.querySelector('[data-part="' + g.dataset.shake + '"]');
+      if (part) tl.shake(part, t + 60);
+      t += 450 + Math.min(2200, Math.max(1000, 900 + 22 * (li ? li.textContent.length : 0)));   // it lands, then time to read
+    }
+    if (tok) tl.vanish(tok, t - 350, 250);
+    tl.end = t + 300;
+    player(mx, svg, tl, mx.dataset.rest || 'All ' + n + ' steps.');
+  }
+
+  // Builds, a map: the drawing appears in reading order and the numbered pins land last.
+  // Pieces are <g data-beat="n">; a route in a piece is drawn, the rest settles into place.
+  function builds(mx) {
+    var svg = mx.querySelector('svg'), tl = new Timeline(), t = 0, n = 0, caps = {};
+    function route(g) { for (var i = 0; i < g.children.length; i++) if (g.children[i].matches('path.route')) return g.children[i]; return null; }
+    each(svg.querySelectorAll('[data-beat]'), function (g) { n = Math.max(n, +g.dataset.beat); });
+    each(mx.querySelectorAll('ol.steps li[data-beat]'), function (li) { caps[li.dataset.beat] = li; });
+    for (var k = 1; k <= n; k++) {
+      if (caps[k]) { if (k > 1) t += 700; tl.mark(t, caps[k].innerHTML, caps[k]); }
+      var gs = [].slice.call(svg.querySelectorAll('[data-beat="' + k + '"]')), drawn = gs.some(route);
+      gs.forEach(function (g) {
+        var r = route(g); if (r) { tl.draw(r, t, 600); return; }
+        var at = t + (drawn ? 250 : 0);
+        tl.appear(g, at, 320); tl.key(g, 'translate', at, '0px 6px', 'ease-out'); tl.key(g, 'translate', at + 360, '0px 0px');
+      });
+      t += drawn ? 850 : 650;
+    }
+    var pins = [].slice.call(svg.querySelectorAll('.pin')).sort(function (p, q) { return parseFloat(p.textContent) - parseFloat(q.textContent); });
+    if (pins.length) {
+      t += 700; if (caps.pins) tl.mark(t, caps.pins.innerHTML, caps.pins);
+      pins.forEach(function (p, i) { tl.pop(p, t + i * 170); });
+      t += pins.length * 170 + 300;
+    }
+    tl.end = t + 1800;
+    player(mx, svg, tl, mx.dataset.rest || 'The whole drawing.');
+  }
+
+  // Drive, a "what if": the reader drags a marker along a line and the drawing answers.
+  // data-edges: where each stretch starts and the last one ends. data-y: the line's height.
+  // data-tag: the words on the marker. Things belonging to stretch i carry data-zone="i".
+  function drive(mx) {
+    var svg = mx.querySelector('svg'), edges = mx.dataset.edges.split(/\s+/).map(Number), Y = +mx.dataset.y;
+    var MIN = edges[0], MAX = edges[edges.length - 1] - 1, x = MIN + 60, on = false, raf = 0, playing = false, hold = 0, done = false, sc;
+    var d = dock(mx, false, true), W = svg.viewBox.baseVal.width, caps = [], tag = mx.dataset.tag || 'here';
+    each(mx.querySelectorAll('ol.steps li[data-zone]'), function (li) { caps[+li.dataset.zone] = li; });
+    var g = make('g', { 'class': 'marker', tabindex: '0', role: 'slider', 'aria-label': tag, 'aria-valuemin': '0', 'aria-valuemax': '100' }, svg);
+    var tw = tag.length * 7.2 + 26;
+    make('rect', { 'class': 'tag', x: -tw / 2, y: Y - 36, width: tw, height: 22, rx: 11 }, g);
+    make('text', { 'class': 'tagt', x: 0, y: Y - 20.5 }, g).textContent = tag;
+    make('path', { 'class': 'tag', d: 'M-5 ' + (Y - 14.5) + 'h10l-5 6z' }, g);
+    make('circle', { 'class': 'knob', cy: Y, r: 8 }, g);
+    make('circle', { 'class': 'hit', cy: Y - 12, r: 26 }, g);
+    function zone() { for (var i = 0; i < edges.length - 1; i++) if (x < edges[i + 1]) return i; return edges.length - 2; }
+    function paint() {
+      g.style.transform = 'translate(' + x.toFixed(1) + 'px,0)';
+      var sw = svg.parentNode;   // a drawing that slides on a phone keeps the marker in view, unless a finger holds it
+      if (on && sw.scrollWidth > sw.clientWidth + 4 && !g.classList.contains('held')) {
+        var px = x * svg.getBoundingClientRect().width / W;
+        if (px < sw.scrollLeft + 60 || px > sw.scrollLeft + sw.clientWidth - 60) sw.scrollLeft = px - sw.clientWidth / 2;
+      }
+      var z = zone();
+      if (on) { if (svg.dataset.zone !== String(z)) { svg.dataset.zone = z; d.cap.innerHTML = caps[z] ? caps[z].innerHTML : ''; } }
+      else { delete svg.dataset.zone; d.cap.textContent = mx.dataset.rest || 'Drag the marker.'; }
+      caps.forEach(function (li, i) { li.classList.toggle('now', on && i === z); });
+      g.setAttribute('aria-valuenow', Math.round(100 * (x - MIN) / (MAX - MIN)));
+      g.setAttribute('aria-valuetext', d.cap.textContent);
+      d.all.disabled = !on; face(d, mx, playing, done);
+    }
+    function set(v) { on = true; x = Math.max(MIN, Math.min(MAX, v)); paint(); }
+    function stopSweep() { playing = false; cancelAnimationFrame(raf); clearTimeout(hold); paint(); }
+    function local(e) { var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+    g.addEventListener('pointerdown', function (e) { sc.touched = true; stopSweep(); g.setPointerCapture(e.pointerId); g.classList.add('held'); set(local(e).x); e.preventDefault(); });
+    g.addEventListener('pointermove', function (e) { if (g.hasPointerCapture(e.pointerId)) set(local(e).x); });
+    ['pointerup', 'pointercancel'].forEach(function (name) { g.addEventListener(name, function () { g.classList.remove('held'); }); });
+    g.addEventListener('keydown', function (e) {
+      var step = { ArrowLeft: -10, ArrowRight: 10, ArrowDown: -10, ArrowUp: 10, PageDown: -60, PageUp: 60 }[e.key];
+      if (e.key !== 'Home' && e.key !== 'End' && !step) return;
+      sc.touched = true; stopSweep(); set(e.key === 'Home' ? MIN : e.key === 'End' ? MAX : x + step * (e.shiftKey ? 5 : 1)); e.preventDefault();
+    });
+    // Play drives the marker across once, resting a moment in each stretch.
+    function sweep(i) {
+      if (i >= edges.length - 1) { playing = false; done = true; paint(); stage.next(); return; }
+      var from = on ? x : MIN, to = (edges[i] + edges[i + 1]) / 2, t0 = performance.now(), dur = still.matches ? 0 : Math.max(500, Math.abs(to - from) * 4.5);
+      (function tick(ts) {
+        if (!playing) return;
+        var u = dur ? Math.min(1, (ts - t0) / dur) : 1;
+        set(from + (to - from) * u * u * (3 - 2 * u));
+        if (u < 1) raf = requestAnimationFrame(tick); else hold = setTimeout(function () { if (playing) sweep(i + 1); }, 1700);
+      })(t0);
+    }
+    function start() { playing = true; var z = on ? zone() + 1 : 0; sweep(z >= edges.length - 1 ? 0 : z); }
+    d.play.addEventListener('click', function () { sc.touched = true; if (playing) return stopSweep(); start(); });
+    d.all.addEventListener('click', function () { sc.touched = true; stopSweep(); on = false; x = MIN + 60; paint(); });
+    sc = { el: svg, playing: function () { return playing; }, pause: stopSweep, still: stopSweep, start: start, resume: start };
+    stage.add(sc);
+    paint();
+  }
+
+  // Views: dots flow along the current view's routes while the drawing is on screen.
+  function views(mx) {
+    var svg = mx.querySelector('svg'), say = mx.querySelector('.say'), views = mx.querySelectorAll('button[data-view]');
+    var colors = { before: 'var(--ink)', after: 'var(--decide)', diff: 'var(--proposed)' };
+    var paused = false, seen = false, loop = 0;
+    var pause = button('❚❚ Pause'); mx.querySelector('.ctl').append(pause);
+    function routes() {
+      return (mx.getAttribute('data-routes-' + mx.dataset.view) || '').split(';').map(function (r) {
+        return r.trim().split(/\s+/).filter(Boolean).map(function (e) { var g = svg.querySelector('[data-edge="' + e + '"]'); return g && wireOf(g); }).filter(Boolean);
+      }).filter(function (r) { return r.length; });
+    }
+    function dot() { var r = routes(); if (r.length) travel(svg, r[Math.floor(Math.random() * r.length)], colors[mx.dataset.view]); }
+    function flow() {
+      clearInterval(loop); loop = 0; stop(svg);
+      pause.hidden = still.matches;
+      pause.textContent = paused ? '▶ Resume' : '❚❚ Pause';
+      if (seen && !paused && !still.matches) { dot(); loop = setInterval(dot, 1100); }
+    }
+    function view(v) {
+      mx.dataset.view = v;
+      each(views, function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === v)); });
+      each(mx.querySelectorAll('[data-only]'), function (t) { t.classList.toggle('off', t.dataset.only.split(/\s+/).indexOf(v) < 0); });
+      if (say) say.textContent = say.getAttribute('data-say-' + v) || '';
+      flow();
+    }
+    each(views, function (b) { b.addEventListener('click', function () { view(b.dataset.view); }); });
+    pause.addEventListener('click', function () { paused = !paused; flow(); });
+    new IntersectionObserver(function (es) { seen = es[0].isIntersecting; flow(); }).observe(svg);
+    still.addEventListener('change', flow);
+    view(mx.dataset.view);
+  }
+
+  // States: the buttons are the events; the token sits on the current state.
+  function states(mx) {
+    var svg = mx.querySelector('svg'), say = mx.querySelector('.say'), cur = mx.dataset.state, flash = 0;
+    var token = make('circle', { r: 7, 'class': 'token' }, svg);
+    var note = document.createElement('span'); note.className = 'note';
+    var line = document.createElement('code');
+    // One live region, so a screen reader hears the new state as well as a refusal.
+    if (say) { say.setAttribute('aria-live', 'polite'); say.append('Now: ', line, note); }
+    function node(s) { return svg.querySelector('.node[data-s="' + s + '"]'); }
+    function place(first) {
+      var r = node(cur).querySelector('rect').getBBox();
+      // On load the token starts on its state; only later moves glide.
+      if (first) token.style.transition = 'none';
+      token.style.transform = 'translate(' + (r.x + r.width) + 'px,' + r.y + 'px)';
+      if (first) { token.getBoundingClientRect(); token.style.transition = ''; }
+      each(svg.querySelectorAll('.node'), function (g) { g.classList.toggle('on', g.dataset.s === cur); });
+      line.textContent = node(cur).dataset.say || cur;
+    }
+    function go(b) {
+      var to = b.dataset.go;
+      note.textContent = '';
+      if (b.dataset.from && b.dataset.from.split(/\s+/).indexOf(cur) < 0) { note.textContent = b.dataset.refuse || 'Not from here.'; return; }
+      if (to === cur && !svg.querySelector('.e[data-from="' + cur + '"][data-to="' + cur + '"]')) { note.textContent = 'No change.'; return; }
+      var edge = svg.querySelector('.e[data-from="' + cur + '"][data-to="' + to + '"]') || svg.querySelector('.e[data-from="*"][data-to="' + to + '"]');
+      clearTimeout(flash); stop(svg);
+      each(svg.querySelectorAll('.e.now'), function (e) { e.classList.remove('now'); });
+      // A move with no arrow of its own slides the token straight across.
+      if (edge) {
+        edge.classList.add('now');
+        flash = setTimeout(function () { edge.classList.remove('now'); }, 1400);
+        var w = wireOf(edge);
+        if (edge.dataset.from === cur && w) travel(svg, [w]);
+      }
+      cur = to; place();
+    }
+    each(mx.querySelectorAll('[data-go]'), function (b) { b.addEventListener('click', function () { go(b); }); });
+    place(true);
+  }
+
+  // Labels scale with the drawing's box; a headless run at phone width shows this warning.
+  function labels(mx) {
+    each(mx.querySelectorAll('svg'), function (svg) {
+      var k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width, min = Infinity;
+      each(svg.querySelectorAll('text'), function (t) { min = Math.min(min, parseFloat(getComputedStyle(t).fontSize) * k); });
+      if (k && min < 12.85) console.warn('Motion exhibit "' + svg.getAttribute('aria-label') + '": a label renders at ' + min.toFixed(1) + 'px, under 13px. Raise its font-size, let it slide (.swipe) or draw the phone its own.');
+    });
+  }
+
+  // An exhibit is set up when it is first shown. One inside a closed <details>, or the drawing
+  // meant for the other screen size (wide-only, phone-only), has no geometry to read until then.
+  function setup(mx) {
+    heads(mx);
+    if (mx.classList.contains('stepper')) stepper(mx);
+    if (mx.classList.contains('views')) views(mx);
+    if (mx.classList.contains('states')) states(mx);
+    if (mx.classList.contains('builds')) builds(mx);
+    if (mx.classList.contains('drive')) drive(mx);
+    labels(mx);
+  }
+  var hidden = new ResizeObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.target.getClientRects().length) return;
+      hidden.unobserve(e.target); setup(e.target);
+    });
+  });
+  each(document.querySelectorAll('.mx'), function (mx) {
+    if (mx.getClientRects().length) setup(mx); else hidden.observe(mx);
+  });
+
+  // A drawing that slides sideways says so while it does, and can be reached from the keyboard.
+  each(document.querySelectorAll('.swipe'), function (box) {
+    var note = document.createElement('p');
+    note.className = 'swipe-note'; note.hidden = true;
+    note.textContent = 'Swipe the drawing sideways to see the rest.';
+    box.after(note);
+    new ResizeObserver(function () {
+      var slides = box.scrollWidth > box.clientWidth + 1;
+      note.hidden = !slides;
+      if (slides) { box.tabIndex = 0; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Drawing, slides sideways'); }
+      else { box.removeAttribute('tabindex'); box.removeAttribute('role'); box.removeAttribute('aria-label'); }
+    }).observe(box);
+  });
+})();
+</script>
+</body>
+</html>
